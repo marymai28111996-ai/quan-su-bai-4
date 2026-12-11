@@ -1,0 +1,1225 @@
+<!DOCTYPE html>
+<html lang="vi" class="scroll-smooth" style="scroll-behavior: smooth;">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Bài 4: Làm chủ công nghệ phòng thủ không gian — Báo Sài Gòn Giải Phóng</title>
+  <meta name="description" content="Longform báo chí: Công nghiệp quốc phòng Việt Nam - Sức mạnh nội lực — Làm chủ công nghệ phòng thủ không gian (UAV, USV, UUV).">
+  <meta property="og:title" content="Bài 4: Làm chủ công nghệ phòng thủ không gian — Báo Sài Gòn Giải Phóng">
+  <meta property="og:description" content="Longform báo chí: Công nghiệp quốc phòng Việt Nam - Sức mạnh nội lực — Làm chủ công nghệ phòng thủ không gian (UAV, USV, UUV).">
+  <meta property="og:type" content="article">
+  <meta name="twitter:card" content="summary_large_image">
+
+  <!-- Google Fonts: Merriweather, Be Vietnam Pro, Chakra Petch -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:ital,wght@0,400;0,500;0,600;0,700;1,400&family=Chakra+Petch:wght@500;600;700&family=Merriweather:ital,wght@0,700;0,900;1,700&display=swap" rel="stylesheet">
+
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            serif: ['"Merriweather"', 'Georgia', 'serif'],
+            sans: ['"Be Vietnam Pro"', 'system-ui', 'sans-serif'],
+            tech: ['"Chakra Petch"', 'monospace'],
+          },
+          colors: {
+            navy: {
+              deep: '#16324F',
+              mid: '#1D3E5E',
+              light: '#254E75',
+            },
+            sky: {
+              layer: '#F0F5F9',
+            },
+            sea: {
+              layer: '#E6F0F5',
+              quote: '#D8E7F0',
+            },
+            ink: {
+              dark: '#1B241E',
+              ivory: '#F4F5EE',
+            },
+            radar: {
+              cyan: '#1E88A8',
+              glow: '#4CC3E0',
+            },
+            signal: {
+              gold: '#D49B35',
+            }
+          }
+        }
+      }
+    }
+  </script>
+
+  <!-- GSAP & ScrollTrigger -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js" defer></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/ScrollTrigger.min.js" defer></script>
+
+  <style>
+    html, body {
+      overflow-x: hidden;
+      max-width: 100%;
+      font-family: 'Be Vietnam Pro', system-ui, sans-serif;
+      background-color: #F0F5F9;
+      color: #1B241E;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    /* Typography Rules */
+    .article-column {
+      max-width: 700px;
+      margin-left: auto;
+      margin-right: auto;
+    }
+
+    .article-body p {
+      font-family: 'Be Vietnam Pro', system-ui, sans-serif;
+      font-size: 18px;
+      line-height: 1.85;
+      text-align: justify;
+      hyphens: none;
+      margin-bottom: 1.5rem;
+    }
+
+    .box-justified p {
+      font-family: 'Be Vietnam Pro', system-ui, sans-serif;
+      font-size: 16.5px;
+      line-height: 1.8;
+      text-align: justify;
+      hyphens: none;
+    }
+
+    .sapo-text {
+      font-family: 'Be Vietnam Pro', system-ui, sans-serif;
+      font-size: 20px;
+      line-height: 1.8;
+      text-align: justify;
+      hyphens: none;
+    }
+
+    /* 3-Layer Morph Container */
+    #morph-stage {
+      background-color: #F0F5F9;
+      color: #1B241E;
+      transition: background-color 0.65s ease, color 0.65s ease;
+    }
+
+    #morph-stage.layer-sky {
+      background-color: #F0F5F9;
+      color: #1B241E;
+    }
+
+    #morph-stage.layer-sea {
+      background-color: #E6F0F5;
+      color: #1B241E;
+    }
+
+    #morph-stage.layer-deep {
+      background-color: #16324F;
+      color: #F4F5EE;
+    }
+
+    /* Gallery Image Trigger */
+    .gallery-trigger {
+      cursor: zoom-in;
+      overflow: hidden;
+      position: relative;
+    }
+    .gallery-trigger img {
+      transition: transform 0.6s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    .gallery-trigger:hover img {
+      transform: scale(1.03);
+    }
+
+    /* Sonar Pulse Ring */
+    @keyframes sonarRing {
+      0% {
+        transform: scale(0.85);
+        opacity: 0.75;
+      }
+      100% {
+        transform: scale(1.85);
+        opacity: 0;
+      }
+    }
+    .sonar-card:hover .sonar-ring,
+    .sonar-card.sonar-active .sonar-ring {
+      animation: sonarRing 1.8s cubic-bezier(0.16, 1, 0.3, 1) infinite;
+    }
+
+    /* Hero Cover Typography Enhancements */
+    .hero-radial-scrim {
+      background: radial-gradient(
+        ellipse 72% 68% at 40% 52%,
+        rgba(9, 22, 38, 0.88) 0%,
+        rgba(11, 27, 46, 0.62) 48%,
+        rgba(15, 36, 59, 0) 78%
+      );
+    }
+    .hero-gold-shadow {
+      filter: drop-shadow(0 3px 0 #0A1626) drop-shadow(0 8px 22px rgba(245, 208, 118, 0.38));
+    }
+    .hero-gold-text {
+      background-image: linear-gradient(180deg, #FFF8D6 0%, #FFE28A 35%, #F2BA3C 68%, #C57E10 100%);
+      background-origin: border-box;
+      -webkit-background-clip: text;
+      background-clip: text;
+      -webkit-text-fill-color: transparent;
+      color: transparent;
+    }
+    .hero-cyan-shadow {
+      filter: drop-shadow(0 3px 0 #0A1626) drop-shadow(0 8px 26px rgba(76, 195, 224, 0.42));
+    }
+    .hero-cyan-text {
+      background-image: linear-gradient(180deg, #EBFCFF 0%, #8CF0FF 35%, #38D2EC 68%, #0B82A3 100%);
+      background-origin: border-box;
+      -webkit-background-clip: text;
+      background-clip: text;
+      -webkit-text-fill-color: transparent;
+      color: transparent;
+    }
+
+    /* Reduced Motion */
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        animation-duration: 0.01ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: 0.01ms !important;
+        scroll-behavior: auto !important;
+      }
+    }
+  </style>
+</head>
+<body class="bg-[#F0F5F9] text-[#1B241E] selection:bg-[#1E88A8] selection:text-[#F4F5EE]">
+
+  <!-- ========================================================= -->
+  <!-- HERO SECTION — PHƯƠNG ÁN A: MẶT CẮT 3 TẦNG KHÔNG GIAN     -->
+  <!-- ========================================================= -->
+  <section id="hero-section" class="relative min-h-screen w-full bg-[#0F243B] text-[#F4F5EE] flex flex-col lg:block overflow-hidden">
+
+
+
+    <!-- Desktop Left-to-Right Scrim Gradient Overlay -->
+    <div class="hidden lg:block pointer-events-none absolute inset-y-0 left-0 w-4/5 z-10 bg-gradient-to-r from-[#0F243B]/95 via-[#0F243B]/90 to-transparent" aria-hidden="true"></div>
+
+    <!-- Left Editorial Cover Typography (Unboxed, Open Magazine Style) -->
+    <div class="relative z-20 w-full max-w-7xl mx-auto px-5 sm:px-10 pt-10 pb-8 lg:py-16 lg:min-h-screen flex items-center">
+      <div class="relative isolate pl-6 sm:pl-8 max-w-3xl flex flex-col items-start gap-4">
+        <!-- Localized Radial Dark Halo behind Cover Typography -->
+        <div class="hero-radial-scrim pointer-events-none absolute -inset-x-8 -inset-y-10 sm:-inset-x-12 sm:-inset-y-12 -z-10" aria-hidden="true"></div>
+
+        <!-- 4px Glowing Vertical Technical Line with 2 Diamond Terminals -->
+        <div class="pointer-events-none absolute left-0 top-1 bottom-1 w-[4px] flex flex-col items-center" aria-hidden="true">
+          <span class="w-2.5 h-2.5 -mt-1 rotate-45 bg-[#67E8F9] border border-[#E0F9FF] shadow-[0_0_10px_rgba(103,232,249,0.9)] shrink-0"></span>
+          <span class="w-full flex-1 bg-gradient-to-b from-[#4CC3E0] via-[#7BD8EA] to-[#D49B35] shadow-[0_0_14px_rgba(76,195,224,0.55),0_0_24px_rgba(212,155,53,0.3)]"></span>
+          <span class="w-2.5 h-2.5 -mb-1 rotate-45 bg-[#F7CE68] border border-[#FFF7D6] shadow-[0_0_10px_rgba(247,206,104,0.9)] shrink-0"></span>
+        </div>
+
+        <div class="inline-flex items-center px-3.5 py-1.5 rounded-md bg-[#0B1B2E]/65 backdrop-blur-md border border-[#E5B84B]/55 shadow-[0_4px_18px_rgba(8,20,36,0.45)] font-tech text-[13px] sm:text-[14px] font-semibold tracking-[0.12em] text-[#FCE29F] uppercase">
+          ★ Công nghiệp quốc phòng Việt Nam - Sức mạnh nội lực ★
+        </div>
+
+        <div class="flex flex-wrap items-center gap-3">
+          <span class="inline-flex items-center px-3.5 py-1 rounded border border-[#FFF6D6]/70 bg-gradient-to-b from-[#FFF3C4] via-[#F2C14E] to-[#C8881E] shadow-[0_4px_16px_rgba(212,155,53,0.45)] font-tech text-sm sm:text-base font-bold tracking-widest text-[#0D2137] uppercase">
+            BÀI 4
+          </span>
+        </div>
+
+        <h1 class="flex flex-col items-start">
+          <span class="block font-serif font-bold text-[26px] sm:text-5xl lg:text-[50px] xl:text-[54px] leading-[1.15] pt-[0.12em] pb-[0.1em] tracking-[0.03em] text-[#F8FAFC] [text-shadow:0_2px_0_#0A1626,0_4px_18px_rgba(8,20,36,0.95)]">
+            LÀM CHỦ CÔNG NGHỆ
+          </span>
+          <span class="hero-gold-shadow block text-[42px] sm:text-7xl lg:text-[74px] xl:text-[82px] -mt-[0.16em]">
+            <span class="hero-gold-text inline-block font-serif font-black leading-none pt-[0.32em] pb-[0.1em]">
+              PHÒNG THỦ
+            </span>
+          </span>
+          <span class="hero-cyan-shadow block text-[42px] sm:text-7xl lg:text-[74px] xl:text-[82px] -mt-[0.28em]">
+            <span class="hero-cyan-text inline-block font-serif font-black leading-none pt-[0.32em] pb-[0.1em]">
+              KHÔNG GIAN
+            </span>
+          </span>
+        </h1>
+      </div>
+    </div>
+
+    <!-- 3 Full-Bleed Horizontal Strata Bands Stacked Tightly (No Gaps) -->
+    <div class="relative z-0 flex flex-col w-full h-[450px] sm:h-[540px] lg:h-full lg:absolute lg:inset-0">
+      <!-- Tầng trên (1/3 trên): +3.000M • KHÔNG PHẬN — UAV -->
+      <div class="hero-strata hero-strata-sky relative flex-1 overflow-hidden">
+        <img src="./public/assets/aistudio/bia-1.jpg" fetchpriority="high" decoding="async" class="w-full h-full object-cover object-[65%_40%]">
+        <div class="lg:hidden absolute inset-0 bg-gradient-to-r from-[#0F243B]/80 via-[#16324F]/45 to-transparent"></div>
+
+      </div>
+
+      <!-- Tầng giữa (1/3 giữa): 0M • MẶT BIỂN — USV -->
+      <div class="hero-strata hero-strata-sea relative flex-1 overflow-hidden">
+        <img src="./public/assets/aistudio/bia-2.jpg" fetchpriority="high" decoding="async" class="w-full h-full object-cover object-[60%_45%]">
+        <div class="lg:hidden absolute inset-0 bg-gradient-to-r from-[#0F243B]/80 via-[#16324F]/45 to-transparent"></div>
+
+
+      </div>
+
+      <!-- Tầng đáy (1/3 dưới): -50M • LÒNG BIỂN — UUV -->
+      <div class="hero-strata hero-strata-deep relative flex-1 overflow-hidden">
+        <img src="./public/assets/aistudio/bia-3.jpg"  fetchpriority="high" decoding="async" class="w-full h-full object-cover object-[65%_50%]">
+        <div class="lg:hidden absolute inset-0 bg-gradient-to-r from-[#0F243B]/80 via-[#16324F]/45 to-[#16324F]/35"></div>
+
+      </div>
+    </div>
+
+  </section>
+
+  <!-- ========================================================= -->
+  <!-- 3-LAYER SCROLL MORPH STAGE                                -->
+  <!-- ========================================================= -->
+  <main id="morph-stage" class="layer-sky">
+
+    <!-- SAPO -->
+    <section id="sapo" class="pt-14 pb-12 px-4 sm:px-6 bg-[#F0F5F9] text-[#1B241E]">
+      <div class="article-column border-t-4 border-[#1E88A8] pt-8">
+        <p class="sapo-text font-medium">
+          Sự phát triển mạnh mẽ của UAV (phương tiện bay không người lái) đang làm thay đổi phương thức tác chiến, đặt ra yêu cầu mới về năng lực phòng thủ. Không gian công nghệ không người lái ngày càng mở rộng khi trên bầu trời có UAV, trên mặt biển có USV (phương tiện mặt nước không người lái), dưới lòng biển có UUV (phương tiện dưới nước không người lái)... Việc từng bước chinh phục công nghệ ở cả 3 không gian này cho thấy chiều sâu năng lực nghiên cứu, sáng tạo của ngành công nghiệp quốc phòng Việt Nam, góp phần nâng cao khả năng bảo vệ vững chắc vùng biển và vùng trời của Tổ quốc từ sớm, từ xa.
+        </p>
+      </div>
+    </section>
+
+    <!-- ======================================================= -->
+    <!-- MỤC 1: Những cánh bay mang khát vọng Việt (Tầng 1: Sky) -->
+    <!-- ======================================================= -->
+    <section id="muc-1" data-layer="sky" class="pb-16 bg-[#F0F5F9] text-[#1B241E]">
+      <!-- H2 Section Heading -->
+      <div class="max-w-5xl mx-auto px-4 sm:px-6 pt-4 mb-10 text-center">
+        <div class="flex items-center justify-center gap-4 mb-5" aria-hidden="true">
+          <span class="h-px w-16 sm:w-28 bg-gradient-to-r from-transparent to-[#1E88A8]/70"></span>
+          <span class="w-2.5 h-2.5 rotate-45 bg-[#1E88A8] ring-4 ring-[#1E88A8]/15"></span>
+          <span class="h-px w-16 sm:w-28 bg-gradient-to-l from-transparent to-[#1E88A8]/70"></span>
+        </div>
+        <h2 class="font-serif font-black text-3xl sm:text-5xl lg:text-[50px] leading-[1.18] tracking-tight text-[#16324F]">
+          Những cánh bay mang khát vọng Việt
+        </h2>
+        <div class="mt-5 flex items-center justify-center gap-2" aria-hidden="true">
+          <span class="h-1 w-16 rounded-full bg-[#1E88A8]"></span>
+          <span class="h-1 w-4 rounded-full bg-[#D49B35]"></span>
+        </div>
+      </div>
+
+      <!-- Đoạn 1 Mục 1 -->
+      <div class="article-column article-body px-4 sm:px-6">
+        <p>
+          Đầu những năm 2010, hoạt động nghiên cứu, chế tạo máy bay không người lái (UAV) tại Việt Nam còn ở giai đoạn sơ khai. Năm 2011, với một nhóm kỹ sư ít ỏi, Viettel bắt đầu nghiên cứu dòng UAV trinh sát hạng nhẹ tầm gần. Các kỹ sư mất 4 năm để chế tạo thành công sản phẩm và thêm 3 năm hoàn thiện trước khi đưa vào trang bị năm 2018. Bảy năm ấy cũng là quãng thời gian đội ngũ kỹ sư tích lũy tri thức, kinh nghiệm, từng bước trưởng thành trong một lĩnh vực công nghệ còn mới mẻ ở Việt Nam.
+        </p>
+      </div>
+
+      <!-- Vị trí 1: Ảnh tràn lề mở mục (1 ảnh) -->
+      <figure class="max-w-6xl mx-auto px-4 sm:px-6 my-12">
+        <div class="gallery-trigger rounded-xl overflow-hidden shadow-lg" data-caption="Tại A80, Viettel lần đầu tiên đưa 2 chủng loại máy bay không người lái (UAV) vào đội hình diễu binh, diễu hành. (Ảnh: HOÀNG TRIỀU)">
+          <img src="./public/assets/aistudio/Tại-A80,-Viettel-lần-đầu-tiên-đưa-2-chủng-loại-máy-bay-không-người-lái-(UAV)-tự-nghiên-cứu,-thiết-kế-và.jpg" alt="UAV của Viettel trên nền trời tại lễ A80" loading="lazy" decoding="async" class="w-full max-h-[75vh] object-cover">
+        </div>
+        <figcaption class="mt-3 text-sm opacity-80 italic text-center">
+          Tại A80, Viettel lần đầu tiên đưa 2 chủng loại máy bay không người lái (UAV) vào đội hình diễu binh, diễu hành. (Ảnh: HOÀNG TRIỀU)
+        </figcaption>
+      </figure>
+
+      <!-- Đoạn 2 Mục 1 -->
+      <div class="article-column article-body px-4 sm:px-6">
+        <p>
+          Năm 2021, một thử thách lớn hơn đặt ra khi Bộ Quốc phòng giao Viettel nhiệm vụ nghiên cứu, sản xuất UAV chiến đấu cấp chiến thuật (VU-C2) với thời hạn chỉ 2 năm. Trước “bài toán” khắt khe về chất lượng sản phẩm và áp lực tiến độ, đội ngũ kỹ sư đã thực hiện hơn 1.000 chuyến bay thử nghiệm trong nhiều điều kiện thời tiết khắc nghiệt. Anh Nguyễn Thanh Đông, Phó Giám đốc Trung tâm Khí cụ bay, Tổng công ty Công nghiệp Công nghệ cao Viettel (Viettel High Tech - VHT), vẫn nhớ những ngày thử nghiệm tại sân bay Trung đoàn 916: “Nhiệt độ đường băng bê tông dưới nắng hè có lúc lên tới 60°C, kỹ sư phải bám trụ hiện trường liên tục để thu thập dữ liệu”. Với UAV chiến đấu, bên cạnh khả năng bay ổn định, độ chính xác và độ tin cậy của sản phẩm phải đáp ứng những tiêu chuẩn đặc biệt khắt khe. Điều đáng mừng, qua từng dự án, đội ngũ kỹ sư ngày càng dày dạn kinh nghiệm, năng lực nghiên cứu, thiết kế và tổ chức thử nghiệm của Viettel cũng từng bước được nâng lên.
+        </p>
+      </div>
+
+      <!-- Vị trí 2: Cụm 3 ảnh Mosaic (1 ảnh lớn VU-C2 bên trái + 2 ảnh xe chở UAV xếp dọc bên phải) -->
+      <div class="max-w-6xl mx-auto px-4 sm:px-6 my-12">
+        <div class="shutter-grid grid grid-cols-1 lg:grid-cols-12 gap-5 items-stretch">
+          <figure class="shutter-item lg:col-span-7 flex flex-col">
+            <div class="gallery-trigger flex-1 rounded-xl overflow-hidden shadow-md" data-caption="UAV VU-C2 (UAV chiến đấu cấp chiến thuật) tại lễ A80. (Ảnh: HOÀNG TRIỀU)">
+              <img src="./public/assets/aistudio/UAV VU-C2 (UAV chiến đấu cấp chiến thuật) tại lễ A80. Ảnh HOÀNG TRIỀU_1.jpg" alt="UAV VU-C2 tại lễ A80" loading="lazy" decoding="async" class="w-full h-full min-h-[260px] aspect-[3/2] lg:aspect-auto object-cover">
+            </div>
+            <figcaption class="mt-2 text-xs sm:text-sm opacity-80 italic">
+              UAV VU-C2 (UAV chiến đấu cấp chiến thuật) tại lễ A80. (Ảnh: HOÀNG TRIỀU)
+            </figcaption>
+          </figure>
+          <div class="lg:col-span-5 flex flex-col gap-5">
+            <figure class="shutter-item flex-1 flex flex-col">
+              <div class="gallery-trigger rounded-xl overflow-hidden shadow-md" data-caption="Xe chở đội hình UAV của Viettel tại lễ A80. (Ảnh: HOÀNG TRIỀU)">
+                <img src="./public/assets/aistudio/Tại A80, Viettel lần đầu tiên đưa 2 chủng loại máy bay không người lái (UAV) tự nghiên cứu, thiết kế và (9).jpg" alt="Xe chở đội hình UAV Viettel tại lễ A80" loading="lazy" decoding="async" class="w-full aspect-[16/10] object-cover">
+              </div>
+              <figcaption class="mt-2 text-xs sm:text-sm opacity-80 italic">
+                Xe chở đội hình UAV của Viettel tại lễ A80. (Ảnh: HOÀNG TRIỀU)
+              </figcaption>
+            </figure>
+            <figure class="shutter-item flex-1 flex flex-col">
+              <div class="gallery-trigger rounded-xl overflow-hidden shadow-md" data-caption="Hai chủng loại UAV của Viettel trên xe chở khí tài tại lễ A80. (Ảnh: HOÀNG TRIỀU)">
+                <img src="./public/assets/aistudio/Tại A80, Viettel lần đầu tiên đưa 2 chủng loại máy bay không người lái (UAV) tự nghiên cứu, thiết kế và (8).jpg" alt="Đội hình UAV của Viettel trên xe khí tài tại lễ A80" loading="lazy" decoding="async" class="w-full aspect-[16/10] object-cover">
+              </div>
+              <figcaption class="mt-2 text-xs sm:text-sm opacity-80 italic">
+                Đội hình UAV của Viettel trên xe khí tài tại lễ A80. (Ảnh: HOÀNG TRIỀU)
+              </figcaption>
+            </figure>
+          </div>
+        </div>
+      </div>
+
+      <!-- Đoạn 3 & 4 Mục 1 -->
+      <div class="article-column article-body px-4 sm:px-6">
+        <p>
+          Với đặc thù địa lý có hơn 3.200km bờ biển và khoảng 4.500km biên giới đất liền, Việt Nam có yêu cầu cao về năng lực trinh sát, giám sát và bảo vệ Tổ quốc. Thực hiện chỉ đạo của Quân ủy Trung ương, Bộ Quốc phòng đã giao Viettel, trực tiếp là VHT, nhiệm vụ chinh phục dòng UAV tầm cao trung bình, với thời gian bay dài - phân khúc công nghệ cao mà hiện mới có một số quốc gia làm chủ. Mệnh lệnh gấp, yêu cầu cao, vậy mà tháng 2-2025, chưa đầy một năm sau, nguyên mẫu U3 (UAV đa năng tầm xa) đã thực hiện chuyến bay thử đầu tiên. Với những người trực tiếp nghiên cứu U3, niềm vui của chuyến bay đầu tiên còn được nối dài qua các đợt thử nghiệm tiếp theo. Kỹ sư Trần Đình Thắng, một trong những người trực tiếp tham gia nghiên cứu U3, chia sẻ, dù trước đây anh và các đồng đội đã có kinh nghiệm thiết kế, thử nghiệm nhiều chủng loại UAV, nhưng khi chứng kiến U3 lần đầu tiên chinh phục một mốc độ cao mới, mỗi người đều xúc động. Điều khiến anh đặc biệt ấn tượng là những tính toán của nhóm nghiên cứu gần như trùng khớp với dữ liệu bay thực tế.
+        </p>
+        <p>
+          Có chiều dài 8 mét, sải cánh 17 mét, có thể tải quang điện tử, ra-đa, tên lửa…, UAV đa năng tầm xa không phải là một “phiên bản to hơn” của sản phẩm trước mà còn cho thấy VHT hoàn toàn làm chủ được những nền tảng khó nhất về thiết kế tích hợp hệ thống, khung thân và vật liệu hàng không, tự động điều khiển bay, phần mềm điều khiển mặt đất, camera trên khoang, điều khiển động cơ. Trung tá Nguyễn Lê Minh, Giám đốc Trung tâm UAV (VHT), chia sẻ, UAV đa năng tầm xa đòi hỏi cấu hình khí động, động lực học phải bảo đảm độ ổn định, bay trong thời gian dài. Các kết cấu của UAV luôn phải được tối ưu để có thể mang được tải trọng lớn và đi được cự ly xa. Hệ thống điều khiển phải hoạt động tin cậy trong các dải nhiệt độ, áp suất thay đổi. Trên UAV đều được tích hợp hệ thống chống, cảnh báo va chạm, hệ thống nhận diện hàng không giúp U3 có thể hoạt động chung vùng trời với các máy bay dân dụng. Theo Trung tá Nguyễn Lê Minh, những yêu cầu ấy đòi hỏi sự phối hợp chặt chẽ giữa các đội ngũ nghiên cứu thuộc nhiều chuyên ngành. Lợi thế của VHT là sở hữu một hệ sinh thái công nghệ tương đối hoàn chỉnh, cùng sự hỗ trợ của nhiều đơn vị trong Tập đoàn Viettel. Nhờ đó, các nhóm nghiên cứu có thể triển khai công việc song song, rút ngắn thời gian phát triển sản phẩm, tối ưu chi phí, nâng cao khả năng tùy biến và sử dụng hiệu quả nguồn lực.
+        </p>
+      </div>
+
+      <!-- Vị trí 3: ★ NỀN NHẤN ĐẶC BIỆT 1 – “Tầm bay U3 & Lá chắn VCU5” (giữa Đoạn 4 và Đoạn 5) -->
+      <section class="my-14 py-14 px-4 sm:px-6 bg-[#16324F] text-[#F4F5EE] relative overflow-hidden border-y border-[#4CC3E0]/25">
+        <div class="max-w-6xl mx-auto relative z-10 space-y-8">
+          <!-- Khối trên: UAV đa năng tầm xa (U3) — Nền #1D3E5E, viền trên 3px #4CC3E0, 2 cột cân đối -->
+          <div class="bg-[#1D3E5E] border-t-[3px] border-[#4CC3E0] rounded-b-xl p-6 sm:p-8 shadow-xl grid grid-cols-1 lg:grid-cols-12 gap-8 items-stretch">
+            <!-- Cột trái (lg:col-span-7): Nhãn + Tiêu đề + Nguyên văn BOX U3 -->
+            <div class="lg:col-span-7 flex flex-col justify-center">
+              <h3 class="font-serif font-bold text-2xl sm:text-[26px] text-[#E8C26E] mb-4">
+                UAV đa năng tầm xa (U3)
+              </h3>
+              <div class="box-justified">
+                <p class="text-[#F4F5EE]/95">
+                  UAV đa năng tầm xa (U3) có chiều dài 8 mét, sải cánh 17 mét, có thể mang nhiều loại thiết bị, khí tài. UAV được tích hợp hệ thống cảnh báo, phòng tránh va chạm và nhận diện hàng không, hướng tới khả năng hoạt động chung vùng trời với máy bay dân dụng; có khả năng cất, hạ cánh tự động, hoạt động liên tục trong nhiều giờ, được phát triển theo định hướng đáp ứng các yêu cầu về an toàn hàng không, phục vụ mục đích lưỡng dụng và xuất khẩu. Kể từ chuyến bay đầu tiên của U3, đội ngũ kỹ sư Viettel đã tích lũy gần 300 giờ bay qua hàng trăm bài bay đánh giá, với tổng hành trình hàng ngàn kilômét. Năm 2026, U3 lần đầu tiên hoàn thành chuyến bay quan sát đảo Trường Sa Lớn. Tháng 7-2026, sau các đợt kiểm tra, đánh giá nghiêm ngặt, U3 đã hoàn thành nghiệm thu.
+                </p>
+              </div>
+            </div>
+
+            <!-- Cột phải (lg:col-span-5): Bảng Thông số 3 chỉ số chính -->
+            <div class="lg:col-span-5 bg-[#142B44] border border-[#4CC3E0]/25 rounded-xl p-5 sm:p-6 flex flex-col justify-center">
+              <div class="grid grid-cols-1 sm:grid-cols-3 lg:grid-cols-1 gap-3">
+                <div class="bg-[#1D3E5E]/70 border border-[#4CC3E0]/20 rounded-lg py-3.5 px-4 flex flex-col lg:flex-row lg:items-center lg:justify-between text-center lg:text-left">
+                  <span class="font-tech text-[11px] uppercase tracking-wider text-[#F4F5EE]/75 order-2 lg:order-1 mt-1 lg:mt-0">Chiều dài thân U3</span>
+                  <span class="font-tech text-xl sm:text-2xl font-bold text-[#E8C26E] tabular-nums order-1 lg:order-2">
+                    Dài <span class="counter-up" data-target="8">8</span>m
+                  </span>
+                </div>
+                <div class="bg-[#1D3E5E]/70 border border-[#4CC3E0]/20 rounded-lg py-3.5 px-4 flex flex-col lg:flex-row lg:items-center lg:justify-between text-center lg:text-left">
+                  <span class="font-tech text-[11px] uppercase tracking-wider text-[#F4F5EE]/75 order-2 lg:order-1 mt-1 lg:mt-0">Sải cánh UAV đa năng</span>
+                  <span class="font-tech text-xl sm:text-2xl font-bold text-[#4CC3E0] tabular-nums order-1 lg:order-2">
+                    <span class="counter-up" data-target="17">17</span>m
+                  </span>
+                </div>
+                <div class="bg-[#1D3E5E]/70 border border-[#4CC3E0]/20 rounded-lg py-3.5 px-4 flex flex-col lg:flex-row lg:items-center lg:justify-between text-center lg:text-left">
+                  <span class="font-tech text-[11px] uppercase tracking-wider text-[#F4F5EE]/75 order-2 lg:order-1 mt-1 lg:mt-0">Giờ bay tích lũy</span>
+                  <span class="font-tech text-xl sm:text-2xl font-bold text-[#E8C26E] tabular-nums order-1 lg:order-2">
+                    ~<span class="counter-up" data-target="300">300</span> giờ
+                  </span>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Khối dưới: VCU5 — Thẻ Chiến thuật Nền Sáng 2 tầng trên-dưới -->
+          <div class="bg-[#EAF3F8] text-[#16324F] border-l-4 border-[#D49B35] rounded-xl p-6 sm:p-8 shadow-xl space-y-6">
+            <!-- Tầng trên -->
+            <div>
+              <h3 class="font-serif font-bold text-2xl text-[#16324F] mb-3">
+                VCU5 - Nâng cao năng lực phòng, chống UAV
+              </h3>
+              <div class="box-justified">
+                <p class="text-[#1B241E]">
+                  Tại Triển lãm thành tựu đất nước (tháng 9-2025), Viettel giới thiệu tổ hợp trinh sát, gây nhiễu chống UAV cấp chiến thuật VCU5. Được Viettel nghiên cứu và chế tạo, tổ hợp có khả năng phát hiện, nhận dạng, định vị và gây nhiễu UAV, góp phần bảo vệ các khu vực trọng yếu.
+                </p>
+              </div>
+            </div>
+
+            <!-- Tầng dưới: Quy trình tác chiến 4 bước chia đều 4 cột -->
+            <div class="pt-5 border-t border-[#16324F]/15 grid grid-cols-2 lg:grid-cols-4 gap-3">
+              <div class="bg-white/80 border border-[#16324F]/15 rounded-lg p-3.5 flex items-center gap-3">
+                <span class="font-tech text-sm font-bold text-[#0F5E78]">01</span>
+                <span class="font-tech text-sm font-bold text-[#16324F] uppercase">Phát hiện</span>
+              </div>
+              <div class="bg-white/80 border border-[#16324F]/15 rounded-lg p-3.5 flex items-center gap-3">
+                <span class="font-tech text-sm font-bold text-[#0F5E78]">02</span>
+                <span class="font-tech text-sm font-bold text-[#16324F] uppercase">Nhận dạng</span>
+              </div>
+              <div class="bg-white/80 border border-[#16324F]/15 rounded-lg p-3.5 flex items-center gap-3">
+                <span class="font-tech text-sm font-bold text-[#0F5E78]">03</span>
+                <span class="font-tech text-sm font-bold text-[#16324F] uppercase">Định vị</span>
+              </div>
+              <div class="bg-[#16324F] border border-[#D49B35]/60 rounded-lg p-3.5 flex items-center gap-3">
+                <span class="font-tech text-sm font-bold text-[#E8C26E]">04</span>
+                <span class="font-tech text-sm font-bold text-[#E8C26E] uppercase">Gây nhiễu UAV</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Đoạn 5 Mục 1 -->
+      <div class="article-column article-body px-4 sm:px-6">
+        <p>
+          Được phát triển theo các tiêu chuẩn quân sự, U3 có khả năng cất, hạ cánh tự động, hoạt động liên tục trong nhiều giờ và được định hướng đáp ứng các yêu cầu về an toàn hàng không, hướng tới ứng dụng lưỡng dụng và xuất khẩu. Kể từ chuyến bay đầu tiên của U3, các kỹ sư Viettel đã tích lũy gần 300 giờ bay qua hàng trăm bài bay đánh giá, với tổng quãng đường hàng ngàn kilômét. Năm 2026, lần đầu tiên U3 hoàn thành chuyến bay quan sát đảo Trường Sa Lớn, cách đất liền hàng trăm kilômét. Tháng 7-2026, sau các đợt kiểm tra, đánh giá nghiêm ngặt, U3 đã hoàn thành nghiệm thu. Trực tiếp chủ trì cuộc nghiệm thu và đồng hành cùng các kỹ sư VHT trong quá trình nghiên cứu sản phẩm, Thiếu tướng Nguyễn Đình Chiến, Phó Tổng Giám đốc Tập đoàn Viettel, khẳng định: “Thành công của chuyến bay nghiệm thu là thành quả của một quá trình nghiên cứu và phát triển, tiệm cận công nghệ cao của nước ngoài”.
+        </p>
+      </div>
+
+      <!-- Vị trí 4: ★ NỀN NHẤN ĐẶC BIỆT 2 – “Hệ sinh thái UAV Z113 & Z131” (BOX + 3 ảnh UAV cảm tử) -->
+      <section class="my-14 py-14 px-4 sm:px-6 bg-[#16324F] text-[#F4F5EE] border-y border-[#4CC3E0]/25">
+        <div class="max-w-6xl mx-auto space-y-10">
+          <!-- BOX 2: Tổng cục Công nghiệp Quốc phòng (Z113, Z131) -->
+          <div class="max-w-4xl mx-auto box-justified bg-[#1D3E5E] border border-[#4CC3E0]/35 rounded-xl p-6 sm:p-8 shadow-lg">
+            <h3 class="font-serif font-bold text-xl text-[#E8C26E] mb-3">
+              Hệ sinh thái UAV tại Nhà máy Z113 và Nhà máy Z131
+            </h3>
+            <p class="text-[#F4F5EE]/95">
+              Hiện nay, nhiều đơn vị thuộc Tổng cục Công nghiệp Quốc phòng (Bộ Quốc phòng) đã tham gia nghiên cứu, chế tạo UAV. Tại Nhà máy Z113, đội ngũ kỹ sư đã từng bước làm chủ công nghệ, phát triển nhiều dòng UAV phục vụ nhiệm vụ quốc phòng, vận tải, chữa cháy, cứu hộ, cứu nạn… Nhà máy Z131 cũng đã nghiên cứu, chế tạo UAV phục vụ nhiệm vụ quốc phòng, nâng cao năng lực tự chủ công nghệ.
+            </p>
+          </div>
+
+          <!-- Cụm Mosaic 3 ảnh UAV cảm tử (BXL.01 Z131 & 2 ảnh Z113) -->
+          <div>
+            <div class="shutter-grid grid grid-cols-1 lg:grid-cols-12 gap-5 items-stretch">
+              <figure class="shutter-item lg:col-span-7 flex flex-col">
+                <div class="gallery-trigger flex-1 rounded-xl overflow-hidden border border-[#4CC3E0]/25 shadow-lg" data-caption="UAV cảm tử, trong ảnh là UAV cảm tử BXL.01 do Nhà máy Z131 chế tạo tại buổi hợp luyện. (Ảnh: HOÀNG TRIỀU)">
+                  <img src="./public/assets/aistudio/UAV cảm tử, trong ảnh là UAV cảm tử BXL.01 do Nhà máy Z131 chế tạo tại buổi hợp luyện. Ảnh Hoàng Triều_1.jpg" alt="UAV cảm tử BXL.01 do Nhà máy Z131 chế tạo" loading="lazy" decoding="async" class="w-full h-full min-h-[280px] aspect-[3/2] lg:aspect-auto object-cover">
+                </div>
+                <figcaption class="mt-2.5 text-xs sm:text-sm text-[#F4F5EE]/85 italic">
+                  UAV cảm tử, trong ảnh là UAV cảm tử BXL.01 do Nhà máy Z131 chế tạo tại buổi hợp luyện. (Ảnh: HOÀNG TRIỀU)
+                </figcaption>
+              </figure>
+              <div class="lg:col-span-5 flex flex-col gap-5">
+                <figure class="shutter-item flex-1 flex flex-col">
+                  <div class="gallery-trigger rounded-xl overflow-hidden border border-[#4CC3E0]/25 shadow-md" data-caption="UAV cảm tử của Nhà máy Z113. (Ảnh: HOÀNG TRIỀU)">
+                    <img src="./public/assets/aistudio/UAV cảm tử của nhà máy Z113. Ảnh HOÀNG TRIỀU1.jpg" alt="UAV cảm tử của Nhà máy Z113" loading="lazy" decoding="async" class="w-full aspect-[16/10] object-cover">
+                  </div>
+                  <figcaption class="mt-2 text-xs sm:text-sm text-[#F4F5EE]/85 italic">
+                    UAV cảm tử của Nhà máy Z113. (Ảnh: HOÀNG TRIỀU)
+                  </figcaption>
+                </figure>
+                <figure class="shutter-item flex-1 flex flex-col">
+                  <div class="gallery-trigger rounded-xl overflow-hidden border border-[#4CC3E0]/25 shadow-md" data-caption="Mẫu UAV cảm tử do Nhà máy Z113 nghiên cứu, chế tạo. (Ảnh: HOÀNG TRIỀU)">
+                    <img src="./public/assets/aistudio/UAV cảm tử của nhà máy Z113. Ảnh HOÀNG TRIỀU2.jpg" alt="Mẫu UAV cảm tử do Nhà máy Z113 nghiên cứu chế tạo" loading="lazy" decoding="async" class="w-full aspect-[16/10] object-cover">
+                  </div>
+                  <figcaption class="mt-2 text-xs sm:text-sm text-[#F4F5EE]/85 italic">
+                    Mẫu UAV cảm tử do Nhà máy Z113 nghiên cứu, chế tạo. (Ảnh: HOÀNG TRIỀU)
+                  </figcaption>
+                </figure>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Đoạn 6 Mục 1 (trên nền sáng #F0F5F9) -->
+      <div class="article-column article-body px-4 sm:px-6">
+        <p>
+          Theo định hướng của Bộ Quốc phòng, VHT hiện tập trung nguồn lực phát triển 3 dòng UAV: trinh sát, chiến đấu và đa năng tầm xa. Mỗi dòng sản phẩm đảm nhận những nhiệm vụ khác nhau, bổ trợ cho nhau, từng bước hình thành hệ sinh thái UAV do Việt Nam chủ động nghiên cứu, phát triển. Điều mà đội ngũ kỹ sư Viettel hướng tới là tính linh hoạt, khả năng tùy biến của sản phẩm, phù hợp với đặc thù địa hình và yêu cầu phòng thủ của quân đội ta. Bên cạnh nhiệm vụ quốc phòng, VHT cũng định hướng khai thác nền tảng công nghệ U3 cho các mục đích dân sự. Khả năng bay liên tục nhiều giờ, quan sát cả ngày lẫn đêm giúp U3 có tiềm năng tham gia tìm kiếm cứu nạn tại vùng thiên tai, khảo sát những khu vực ngập lụt bị chia cắt, giám sát hoạt động của tàu cá trên các vùng biển rộng. Nếu UAV trinh sát hạng nhẹ là bước khởi đầu, UAV chiến đấu là cuộc vượt ngưỡng về độ chính xác, thì UAV đa năng tầm xa cho thấy nền tảng công nghệ của VHT đã đủ dày để phát triển lên những hệ thống lớn hơn, đa nhiệm hơn, yêu cầu cao hơn.
+        </p>
+      </div>
+
+      <!-- Vị trí 5: Phóng sự ảnh trên nền sáng #F0F5F9 (8 ảnh lắp ráp UAV Z113) -->
+      <div class="max-w-6xl mx-auto px-4 sm:px-6 mt-12 space-y-5">
+        <div class="flex items-center justify-between border-b border-[#16324F]/15 pb-2.5">
+          <span class="font-tech text-xs sm:text-sm uppercase tracking-wider text-[#16324F] font-bold">
+            BÊN TRONG DÂY CHUYỀN LẮP RÁP UAV TẠI NHÀ MÁY Z113 (Ảnh: HOÀNG TRIỀU)
+          </span>
+        </div>
+
+        <!-- Hàng 1: 4 ảnh đầu (lưới 4 cột đều) -->
+        <div class="shutter-grid grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+          <figure class="shutter-item">
+            <div class="gallery-trigger rounded-xl overflow-hidden border border-[#16324F]/15 shadow-sm" data-caption="Lắp ráp các phụ kiện UAV tại Nhà máy Z113. (Ảnh: HOÀNG TRIỀU)">
+              <img src="./public/assets/aistudio/Lắp ráp các phụ kiện UAV tại nhà máy z113. Ảnh Hoàng Triều_50.jpg" alt="Lắp ráp các phụ kiện UAV tại Nhà máy Z113" loading="lazy" decoding="async" class="w-full aspect-[4/3] object-cover object-[50%_20%]">
+            </div>
+          </figure>
+          <figure class="shutter-item">
+            <div class="gallery-trigger rounded-xl overflow-hidden border border-[#16324F]/15 shadow-sm" data-caption="Lắp ráp các phụ kiện UAV tại Nhà máy Z113. (Ảnh: HOÀNG TRIỀU)">
+              <img src="./public/assets/aistudio/Lắp ráp các phụ kiện UAV tại nhà máy z113. Ảnh Hoàng Triều_45.jpg" alt="Lắp ráp các phụ kiện UAV tại Nhà máy Z113" loading="lazy" decoding="async" class="w-full aspect-[4/3] object-cover object-[50%_20%]">
+            </div>
+          </figure>
+          <figure class="shutter-item">
+            <div class="gallery-trigger rounded-xl overflow-hidden border border-[#16324F]/15 shadow-sm" data-caption="Lắp ráp các phụ kiện UAV tại Nhà máy Z113. (Ảnh: HOÀNG TRIỀU)">
+              <img src="./public/assets/aistudio/Lắp ráp các phụ kiện UAV tại nhà máy z113. Ảnh Hoàng Triều_46.jpg" alt="Lắp ráp các phụ kiện UAV tại Nhà máy Z113" loading="lazy" decoding="async" class="w-full aspect-[4/3] object-cover object-[50%_20%]">
+            </div>
+          </figure>
+          <figure class="shutter-item">
+            <div class="gallery-trigger rounded-xl overflow-hidden border border-[#16324F]/15 shadow-sm" data-caption="Lắp ráp các phụ kiện UAV tại Nhà máy Z113. (Ảnh: HOÀNG TRIỀU)">
+              <img src="./public/assets/aistudio/Lắp ráp các phụ kiện UAV tại nhà máy z113. Ảnh Hoàng Triều_7.jpg" alt="Lắp ráp các phụ kiện UAV tại Nhà máy Z113" loading="lazy" decoding="async" class="w-full aspect-[4/3] object-cover object-[50%_20%]">
+            </div>
+          </figure>
+        </div>
+
+        <!-- Hàng 2–3: 4 ảnh còn lại (lưới 2x2 cân đối) -->
+        <div class="shutter-grid grid grid-cols-1 sm:grid-cols-2 gap-4">
+          <figure class="shutter-item">
+            <div class="gallery-trigger rounded-xl overflow-hidden border border-[#16324F]/15 shadow-sm" data-caption="Lắp ráp các phụ kiện UAV tại Nhà máy Z113. (Ảnh: HOÀNG TRIỀU)">
+              <img src="./public/assets/aistudio/Lắp ráp các phụ kiện UAV tại nhà máy z113. Ảnh Hoàng Triều_39.jpg" alt="Lắp ráp khung UAV tại Nhà máy Z113" loading="lazy" decoding="async" class="w-full aspect-[3/2] object-cover object-[50%_20%]">
+            </div>
+          </figure>
+          <figure class="shutter-item">
+            <div class="gallery-trigger rounded-xl overflow-hidden border border-[#16324F]/15 shadow-sm" data-caption="Lắp ráp các phụ kiện UAV tại Nhà máy Z113. (Ảnh: HOÀNG TRIỀU)">
+              <img src="./public/assets/aistudio/Lắp ráp các phụ kiện UAV tại nhà máy z113. Ảnh Hoàng Triều_47.jpg" alt="Lắp ráp khung UAV tại Nhà máy Z113" loading="lazy" decoding="async" class="w-full aspect-[3/2] object-cover object-[50%_20%]">
+            </div>
+          </figure>
+          <figure class="shutter-item">
+            <div class="gallery-trigger rounded-xl overflow-hidden border border-[#16324F]/15 shadow-sm" data-caption="Lắp ráp các phụ kiện UAV tại Nhà máy Z113. (Ảnh: HOÀNG TRIỀU)">
+              <img src="./public/assets/aistudio/Lắp ráp các phụ kiện UAV tại nhà máy z113. Ảnh Hoàng Triều_54.jpg" alt="Lắp ráp khung UAV tại Nhà máy Z113" loading="lazy" decoding="async" class="w-full aspect-[3/2] object-cover object-[50%_20%]">
+            </div>
+          </figure>
+          <figure class="shutter-item">
+            <div class="gallery-trigger rounded-xl overflow-hidden border border-[#16324F]/15 shadow-sm" data-caption="Lắp ráp hoàn thiện UAV tại Nhà máy Z113. (Ảnh: HOÀNG TRIỀU)">
+              <img src="./public/assets/aistudio/Lắp ráp hoàn thiện UAV tại nhà máy z113. Ảnh Hoàng Triều_35.jpg" alt="Lắp ráp hoàn thiện UAV tại Nhà máy Z113" loading="lazy" decoding="async" class="w-full aspect-[3/2] object-cover object-[50%_20%]">
+            </div>
+          </figure>
+        </div>
+      </div>
+    </section>
+
+    <!-- ======================================================= -->
+    <!-- ĐƯỜNG SÓNG BIỂN SVG CHUYỂN TIẾP SANG MỤC 2               -->
+    <!-- ======================================================= -->
+    <div class="w-full overflow-hidden py-4 bg-[#E6F0F5]" aria-hidden="true">
+      <svg class="w-full h-12 text-[#1E88A8]/40" viewBox="0 0 1440 48" preserveAspectRatio="none">
+        <path d="M0,24 C240,48 480,0 720,24 C960,48 1200,0 1440,24" fill="none" stroke="currentColor" stroke-width="2"></path>
+        <path d="M0,34 C300,10 600,46 900,22 C1150,4 1320,38 1440,28" fill="none" stroke="currentColor" stroke-width="1" stroke-dasharray="6 6"></path>
+      </svg>
+    </div>
+
+    <!-- ======================================================= -->
+    <!-- MỤC 2: Chiếc tàu đồ chơi và những lần “cứu xuồng” (Sea) -->
+    <!-- ======================================================= -->
+    <section id="muc-2" data-layer="sea" class="pt-8 pb-16 bg-[#E6F0F5] text-[#1B241E]">
+      <!-- H2 Section Heading -->
+      <div class="max-w-5xl mx-auto px-4 sm:px-6 pt-4 mb-10 text-center">
+        <div class="flex items-center justify-center gap-4 mb-5" aria-hidden="true">
+          <span class="h-px w-16 sm:w-28 bg-gradient-to-r from-transparent to-[#D49B35]/80"></span>
+          <span class="w-2.5 h-2.5 rotate-45 bg-[#D49B35] ring-4 ring-[#D49B35]/20"></span>
+          <span class="h-px w-16 sm:w-28 bg-gradient-to-l from-transparent to-[#D49B35]/80"></span>
+        </div>
+        <h2 class="font-serif font-black text-3xl sm:text-5xl lg:text-[50px] leading-[1.18] tracking-tight text-[#16324F]">
+          Chiếc tàu đồ chơi <span class="block">và những lần “cứu xuồng”</span>
+        </h2>
+        <div class="mt-5 flex items-center justify-center gap-2" aria-hidden="true">
+          <span class="h-1 w-16 rounded-full bg-[#D49B35]"></span>
+          <span class="h-1 w-4 rounded-full bg-[#1E88A8]"></span>
+        </div>
+      </div>
+
+      <!-- Đoạn 1 & 2 Mục 2 -->
+      <div class="article-column article-body px-4 sm:px-6">
+        <p>
+          Trên bầu trời có UAV, trên mặt biển có USV, dưới lòng biển có UUV - những phương tiện không người lái do Việt Nam tự chủ nghiên cứu, thiết kế, chế tạo. Trong đó, nghiên cứu, phát triển các phương tiện không người lái trên và dưới mặt nước được xác định là nhiệm vụ trọng tâm của Viện Thiết kế tàu quân sự (Tổng cục Công nghiệp Quốc phòng, Bộ Quốc phòng) từ nay đến năm 2030.
+        </p>
+        <p>
+          Đại tá, tiến sĩ Phạm Quang Chiến, Viện trưởng Viện Thiết kế tàu quân sự, trầm tư khi kể về quá trình nghiên cứu, thiết kế và chế tạo xuồng cảm tử không người lái (USV) mang tên XKNL-01 của đơn vị. Đây là sản phẩm của đề tài khoa học cấp Bộ Quốc phòng, được triển khai từ đầu năm 2024 và chính thức được nghiệm thu vào tháng 7-2025. “Viện là đơn vị đầu tiên tại Việt Nam chế tạo thành công USV, sản phẩm đã tham gia trình diễn, diễn tập và hiện đang tiếp tục sản xuất loạt nhỏ để trang bị cho quân đội. Trong Triển lãm Quốc phòng quốc tế Việt Nam 2026, người dân cũng có lần đầu tiên được tận mắt chiêm ngưỡng sản phẩm ấn tượng này”, Đại tá Phạm Quang Chiến nói. XKNL-01 có chiều dài 5,5m; rộng 1,5m; cao 0,9m; khối lượng 1,2 tấn, mang được lượng nổ 145kg. Xuồng tích hợp 3 chế độ vận hành linh hoạt: điều khiển bằng tay từ xa, chạy tự động theo hành trình định sẵn và tự động bắt bám, lao vào tiêu diệt mục tiêu.
+        </p>
+      </div>
+
+      <!-- Vị trí 7: Khối trích dẫn nổi bật (Pull-quote Box) – Đại tá, TS Phạm Quang Chiến -->
+      <div class="max-w-5xl mx-auto px-4 sm:px-6 my-12">
+        <blockquote class="bg-[#D8E7F0] border-l-4 border-[#1E88A8] rounded-r-xl p-6 sm:p-8 shadow-sm grid grid-cols-1 md:grid-cols-12 gap-6 md:gap-8 items-center">
+          <div class="md:col-span-5">
+            <div class="gallery-trigger rounded-xl overflow-hidden shadow-md border border-[#1E88A8]/25" data-caption="Đại tá, tiến sĩ Phạm Quang Chiến, Viện trưởng Viện Thiết kế tàu quân sự. (Ảnh: HOÀNG TRIỀU)">
+              <img src="./public/assets/aistudio/Đại tá, tiến sĩ Phạm Quang Chiến, Viện trưởng Viện Thiết kế tàu quân sự. Ảnh Hoàng Triều.jpg" alt="Đại tá, tiến sĩ Phạm Quang Chiến, Viện trưởng Viện Thiết kế tàu quân sự" loading="lazy" decoding="async" class="w-full aspect-[4/5] object-cover object-[46%_12%]">
+            </div>
+          </div>
+          <div class="md:col-span-7">
+            <div class="flex items-start gap-3 mb-4">
+              <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="w-7 h-7 text-[#1E88A8] shrink-0 mt-1" aria-hidden="true"><path d="M16 3a2 2 0 0 0-2 2v6a2 2 0 0 0 2 2 1 1 0 0 1 1 1v1a2 2 0 0 1-2 2 1 1 0 0 0-1 1v2a1 1 0 0 0 1 1 6 6 0 0 0 6-6V5a2 2 0 0 0-2-2z"></path><path d="M5 3a2 2 0 0 0-2 2v6a2 2 0 0 0 2 2 1 1 0 0 1 1 1v1a2 2 0 0 1-2 2 1 1 0 0 0-1 1v2a1 1 0 0 0 1 1 6 6 0 0 0 6-6V5a2 2 0 0 0-2-2z"></path></svg>
+              <p class="font-serif italic text-lg sm:text-xl leading-relaxed text-[#1B241E]">
+                “Viện là đơn vị đầu tiên tại Việt Nam chế tạo thành công USV, sản phẩm đã tham gia trình diễn, diễn tập và hiện đang tiếp tục sản xuất loạt nhỏ để trang bị cho quân đội. Trong Triển lãm Quốc phòng quốc tế Việt Nam 2026, người dân cũng có lần đầu tiên được tận mắt chiêm ngưỡng sản phẩm ấn tượng này.”
+              </p>
+            </div>
+            <footer class="pl-10 font-tech text-sm font-bold tracking-wide text-[#16324F] uppercase">
+              Đại tá, tiến sĩ Phạm Quang Chiến — Viện trưởng Viện Thiết kế tàu quân sự
+            </footer>
+          </div>
+        </blockquote>
+      </div>
+
+      <!-- Đoạn 3 Mục 2 -->
+      <div class="article-column article-body px-4 sm:px-6">
+        <p>
+          Ít ai hình dung, việc nghiên cứu chiếc xuồng không người lái cảm tử XKNL-01 lại bắt đầu từ… một chiếc tàu đồ chơi điều khiển từ xa. Thiếu tá Tống Hùng Duy, thành viên nhóm nghiên cứu chế tạo USV, vẫn nhớ những ngày đầu thực hiện đề tài. Không có nguyên mẫu để tham khảo, thiếu tài liệu nghiên cứu, các kỹ sư phải tự tìm lối đi cho mình. Nhóm nghiên cứu đã mua một chiếc tàu đồ chơi điều khiển từ xa có kích thước 70cm để tích hợp thử nghiệm tính năng điều khiển. Sau đó, nhóm tự thiết kế và sản xuất mẫu xuồng 2,3m và lắp các thiết bị, hoàn thiện tính năng cần nghiên cứu. Dần dần, nhóm phát triển lên nguyên mẫu hoàn chỉnh 5,5m.
+        </p>
+      </div>
+
+      <!-- Vị trí 8: ★ NỀN NHẤN ĐẶC BIỆT 3 – “Từ tàu đồ chơi 70cm đến XKNL-01” (4 ảnh) -->
+      <section class="my-14 py-14 px-4 sm:px-6 bg-[#16324F] text-[#F4F5EE] relative overflow-hidden border-y border-[#4CC3E0]/25">
+        <!-- Sea Coordinate Grid -->
+        <svg class="pointer-events-none absolute inset-0 w-full h-full opacity-10" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+          <defs>
+            <pattern id="sea-coord-grid" width="56" height="56" patternUnits="userSpaceOnUse">
+              <path d="M 56 0 L 0 0 0 56" fill="none" stroke="#4CC3E0" stroke-width="0.6"></path>
+              <circle cx="56" cy="56" r="1.5" fill="#4CC3E0"></circle>
+            </pattern>
+          </defs>
+          <rect width="100%" height="100%" fill="url(#sea-coord-grid)"></rect>
+        </svg>
+
+        <div class="max-w-6xl mx-auto relative z-10">
+          <!-- BOX 4: USV XKNL-01 + Counters -->
+          <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 mb-10 items-stretch">
+            <div class="lg:col-span-8 box-justified bg-[#1D3E5E] border border-[#D49B35]/40 rounded-xl p-6 sm:p-7">
+              <h3 class="font-serif font-bold text-xl text-[#F4F5EE] mb-4">
+                Xuồng cảm tử không người lái (USV) XKNL-01
+              </h3>
+              <p class="text-[#F4F5EE]/95">
+                Xuồng cảm tử không người lái (USV) XKNL-01 có chiều dài 5,5m; rộng 1,5m; cao 0,9m; khối lượng 1,2 tấn. Xuồng đạt tốc độ lớn nhất trên 40 hải lý/giờ, cự ly hành trình đạt 300km, cự ly điều khiển đạt 300km thông qua liên lạc vệ tinh, mang được khối lượng đầu nổ 145kg. Xuồng tích hợp 3 chế độ vận hành linh hoạt: điều khiển bằng tay từ xa, chạy tự động theo hành trình định sẵn và tự động bắt bám, lao vào tiêu diệt mục tiêu.
+              </p>
+            </div>
+            <div class="lg:col-span-4 grid grid-cols-1 gap-4">
+              <div class="bg-[#1D3E5E] border border-[#4CC3E0]/25 rounded-xl p-5 flex items-center justify-between">
+                <span class="font-tech text-xs uppercase tracking-wider text-[#F4F5EE]/80">Tốc độ tối đa</span>
+                <span class="font-tech text-2xl font-bold text-[#4CC3E0] tabular-nums">&gt; <span class="counter-up" data-target="40">40</span> hải lý/giờ</span>
+              </div>
+              <div class="bg-[#1D3E5E] border border-[#4CC3E0]/25 rounded-xl p-5 flex items-center justify-between">
+                <span class="font-tech text-xs uppercase tracking-wider text-[#F4F5EE]/80">Cự Ly Hành trình</span>
+                <span class="font-tech text-2xl font-bold text-[#D49B35] tabular-nums"><span class="counter-up" data-target="300">300</span>km</span>
+              </div>
+              <div class="bg-[#1D3E5E] border border-[#4CC3E0]/25 rounded-xl p-5 flex items-center justify-between">
+                <span class="font-tech text-xs uppercase tracking-wider text-[#F4F5EE]/80">MANG Khối lượng đầu nổ</span>
+                <span class="font-tech text-2xl font-bold text-[#4CC3E0] tabular-nums"><span class="counter-up" data-target="145">145</span>kg</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- Lưới 4 ảnh 2x2 USV -->
+          <div class="shutter-grid grid grid-cols-1 sm:grid-cols-2 gap-5">
+            <figure class="shutter-item">
+              <div class="gallery-trigger rounded-xl overflow-hidden border border-[#4CC3E0]/25" data-caption="Xuồng cảm tử không người lái USV XKNL-01. (Ảnh: HOÀNG TRIỀU)">
+                <img src="./public/assets/aistudio/USV. ẢNH HOÀNG TRIỀU_8.jpg" alt="USV XKNL-01" loading="lazy" decoding="async" class="w-full aspect-[3/2] object-cover object-[50%_20%]">
+              </div>
+            </figure>
+            <figure class="shutter-item">
+              <div class="gallery-trigger rounded-xl overflow-hidden border border-[#4CC3E0]/25" data-caption="Chi tiết kết cấu xuồng không người lái USV. (Ảnh: HOÀNG TRIỀU)">
+                <img src="./public/assets/aistudio/USV. ẢNH HOÀNG TRIỀU_4.jpg" alt="Chi tiết kết cấu USV" loading="lazy" decoding="async" class="w-full aspect-[3/2] object-cover object-[50%_20%]">
+              </div>
+            </figure>
+            <figure class="shutter-item">
+              <div class="gallery-trigger rounded-xl overflow-hidden border border-[#4CC3E0]/25" data-caption="Thử nghiệm và hoàn thiện xuồng không người lái USV. (Ảnh: HOÀNG TRIỀU)">
+                <img src="./public/assets/aistudio/USV. ẢNH HOÀNG TRIỀU_2.jpg" alt="Thử nghiệm USV" loading="lazy" decoding="async" class="w-full aspect-[3/2] object-cover object-[50%_20%]">
+              </div>
+            </figure>
+            <figure class="shutter-item">
+              <div class="gallery-trigger rounded-xl overflow-hidden border border-[#4CC3E0]/25" data-caption="Xuồng cảm tử không người lái USV XKNL-01 tại đơn vị. (Ảnh: HOÀNG TRIỀU)">
+                <img src="./public/assets/aistudio/USV. ẢNH HOÀNG TRIỀU_11.jpg" alt="USV XKNL-01 tại đơn vị" loading="lazy" decoding="async" class="w-full aspect-[3/2] object-cover object-[50%_20%]">
+              </div>
+            </figure>
+          </div>
+          <p class="mt-3 text-xs sm:text-sm text-[#F4F5EE]/80 italic text-center">
+            Các góc cận cảnh và quá trình hoàn thiện xuồng cảm tử không người lái USV XKNL-01. (Ảnh: HOÀNG TRIỀU)
+          </p>
+        </div>
+      </section>
+
+      <!-- Đoạn 4 Mục 2 -->
+      <div class="article-column article-body px-4 sm:px-6">
+        <p>
+          Để có được thành quả, các kỹ sư quân sự đã trải qua những tháng ngày vất vả với không ít lần “cứu xuồng”. Thiếu tá Tống Hùng Duy kể lại, khi thử nghiệm ở tốc độ cao (lên tới 40 hải lý/giờ), xuồng xuất hiện hiện tượng "nhảy cóc" trên mặt sóng gây mất ổn định. Nhóm đã phải tính toán hiệu chỉnh lại kết cấu thủy động lực học và lắp bổ sung thiết bị ổn định để xuồng bám mặt nước tốt hơn. Trong những lần thử nghiệm trên sông, trên biển, xuồng thường xuyên chết máy giữa dòng. Các kỹ sư vội vã bơi ra vớt hoặc dùng thuyền hơi cứu hộ. Có lần thử nghiệm trên biển, xuồng đâm thẳng vào mục tiêu và làm rách phần vỏ; có khi lại cháy máy giữa dòng. Bao nhiêu lần trục trặc, bao nhiêu lần “cứu xuồng” thì bấy nhiêu lần nhóm nghiên cứu điều chỉnh lại, thử nghiệm lại. Với họ, thất bại là một phần của nghiên cứu khoa học. Trách nhiệm và lòng tự trọng nghề nghiệp thôi thúc mỗi người phải tìm ra nguyên nhân, biến những lần thử nghiệm chưa thành công thành kinh nghiệm quý giá. Mỗi lần thất bại là một lần ngồi lại, mổ xẻ nguyên nhân, viết lại mã lập trình, hàn lại từng linh kiện, chỉnh từng chi tiết cơ khí cho đến khi đạt yêu cầu. Để đi đến thiết kế tối ưu, các kỹ sư trẻ trong nhóm đã trải qua nhiều cuộc tranh luận nảy lửa về cách tránh chướng ngại vật hay cách đi dây điện chống nước gọn gàng.
+        </p>
+      </div>
+
+      <!-- Vị trí 9: Dải 3 ảnh ngang (Filmstrip – 3 ảnh) -->
+      <div class="max-w-6xl mx-auto px-4 sm:px-6 my-12">
+        <div class="shutter-grid grid grid-cols-1 md:grid-cols-3 gap-4">
+          <figure class="shutter-item">
+            <div class="gallery-trigger rounded-xl overflow-hidden shadow-md" data-caption="Cán bộ và các nghiên cứu viên trẻ của Viện Thiết kế tàu quân sự trao đổi ý tưởng, phác thảo thiết kế trên giấy. (Ảnh: HOÀNG TRIỀU)">
+              <img src="./public/assets/aistudio/Cán bộ và các nghiên cứu viên trẻ của Viện Thiết kế tàu quân sự trao đổi ý tưởng, phác thảo thiết (5).jpg" alt="Trao đổi ý tưởng thiết kế trên giấy" loading="lazy" decoding="async" class="w-full aspect-[4/3] object-cover object-[50%_20%]">
+            </div>
+          </figure>
+          <figure class="shutter-item">
+            <div class="gallery-trigger rounded-xl overflow-hidden shadow-md" data-caption="Cán bộ và các nghiên cứu viên trẻ của Viện Thiết kế tàu quân sự trao đổi ý tưởng, phác thảo thiết kế trên giấy. (Ảnh: HOÀNG TRIỀU)">
+              <img src="./public/assets/aistudio/Cán bộ và các nghiên cứu viên trẻ của Viện Thiết kế tàu quân sự trao đổi ý tưởng, phác thảo thiết (6).jpg" alt="Phác thảo thiết kế tại Viện Thiết kế tàu quân sự" loading="lazy" decoding="async" class="w-full aspect-[4/3] object-cover object-[50%_20%]">
+            </div>
+          </figure>
+          <figure class="shutter-item">
+            <div class="gallery-trigger rounded-xl overflow-hidden shadow-md" data-caption="Cán bộ và các nghiên cứu viên trẻ của Viện Thiết kế tàu quân sự trao đổi ý tưởng, phác thảo thiết kế trên giấy. (Ảnh: HOÀNG TRIỀU)">
+              <img src="./public/assets/aistudio/Cán bộ và các nghiên cứu viên trẻ của Viện Thiết kế tàu quân sự trao đổi ý tưởng, phác thảo thiết (4).jpg" alt="Nhóm kỹ sư Viện Thiết kế tàu quân sự" loading="lazy" decoding="async" class="w-full aspect-[4/3] object-cover object-[50%_20%]">
+            </div>
+          </figure>
+        </div>
+        <p class="mt-3 text-xs sm:text-sm opacity-80 italic text-center">
+          Cán bộ và các nghiên cứu viên trẻ của Viện Thiết kế tàu quân sự trao đổi ý tưởng, phác thảo thiết kế trên giấy. (Ảnh: HOÀNG TRIỀU)
+        </p>
+      </div>
+
+      <!-- Đoạn 5 & 6 Mục 2 -->
+      <div class="article-column article-body px-4 sm:px-6">
+        <p>
+          “Tôi không được đào tạo về chuyên ngành thiết bị không người lái nhưng rất đam mê lĩnh vực này. Thấy thế giới sản xuất được các phương tiện, thiết bị không người lái hiện đại, mình cũng đau đáu trong lòng muốn được góp sức cho đất nước. Vì vậy, khi chỉ huy có ý tưởng, chúng tôi rất quyết tâm. XKNL-01 là USV đầu tiên của Việt Nam, do chính Viện Thiết kế tàu quân sự làm chủ 100%, từ khâu thiết kế đến chế tạo”, anh Tống Hùng Duy tâm sự. Với anh Duy, niềm vui lớn nhất là được chứng kiến một sản phẩm do chính đội ngũ kỹ sư Việt Nam nghiên cứu, thiết kế, chế tạo đi đến thành công. “Dù công sức rất nhỏ bé trong nhiệm vụ này nhưng là niềm tự hào lớn nhất trong sự nghiệp của tôi đến giờ phút này”, anh bộc bạch.
+        </p>
+        <p>
+          Thế mạnh của Viện Thiết kế tàu quân sự là “sở hữu” đội ngũ cán bộ khoa học được đào tạo bài bản, nhiều người từ nước ngoài trở về cống hiến cho sự nghiệp chế tạo vũ khí, khí tài của nước nhà. Viện hiện có khoảng 70 cán bộ chuyên môn, trong đó 2/3 được đào tạo ở nước ngoài, 22 người có học vị tiến sĩ kỹ thuật, chiếm khoảng 30%. Theo Đại tá Phạm Quang Chiến, các kỹ sư trẻ tuy chưa dày dạn kinh nghiệm nhưng có lợi thế về tư duy cởi mở, nhạy bén trong khai thác thông tin đa chiều, tiếp cận nhanh với công nghệ mới và dám nghĩ, dám làm. Sự kết hợp giữa kinh nghiệm của những cán bộ đi trước với sức sáng tạo của lớp trẻ đã tạo nên sức bật cho đơn vị trong nghiên cứu khoa học. Khi những chiếc xuồng không người lái đã thành hình trên mặt nước, các kỹ sư của Viện lại bắt tay vào khát vọng mới: chinh phục công nghệ phương tiện không người lái dưới lòng biển (UUV).
+        </p>
+      </div>
+
+      <!-- Vị trí 10: Cụm Mosaic 4 ảnh + Dải nhấn nhân lực -->
+      <div class="max-w-6xl mx-auto px-4 sm:px-6 mt-12">
+        <!-- Dải nhấn nhân lực -->
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-4 mb-6">
+          <div class="bg-[#16324F] text-[#F4F5EE] rounded-xl p-5 border border-[#1E88A8]/40 text-center">
+            <div class="font-tech text-3xl font-bold text-[#4CC3E0] tabular-nums">
+              <span class="counter-up" data-target="70">70</span> cán bộ
+            </div>
+            <div class="font-tech text-xs uppercase tracking-wider opacity-80 mt-1">Đội ngũ chuyên môn tại Viện</div>
+          </div>
+          <div class="bg-[#16324F] text-[#F4F5EE] rounded-xl p-5 border border-[#1E88A8]/40 text-center">
+            <div class="font-tech text-3xl font-bold text-[#D49B35] tabular-nums">2/3</div>
+            <div class="font-tech text-xs uppercase tracking-wider opacity-80 mt-1">Được đào tạo ở nước ngoài</div>
+          </div>
+          <div class="bg-[#16324F] text-[#F4F5EE] rounded-xl p-5 border border-[#1E88A8]/40 text-center">
+            <div class="font-tech text-3xl font-bold text-[#4CC3E0] tabular-nums">
+              <span class="counter-up" data-target="22">22</span> người</div>
+            <div class="font-tech text-xs uppercase tracking-wider opacity-80 mt-1">Học vị tiến sĩ kỹ thuật</div>
+          </div>
+        </div>
+
+        <div class="shutter-grid grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+          <figure class="shutter-item">
+            <div class="gallery-trigger rounded-xl overflow-hidden shadow-md" data-caption="Các nghiên cứu viên trẻ của Viện Thiết kế tàu quân sự xây dựng phương án thiết kế, chế tạo sản phẩm mới. (Ảnh: HOÀNG TRIỀU)">
+              <img src="./public/assets/aistudio/Các nghiên cứu viên trẻ của Viện Thiết kế tàu quân sự xây dựng phương án thiết kế, chế tạo sản ph (1).jpg" alt="Nghiên cứu viên trẻ xây dựng phương án thiết kế" loading="lazy" decoding="async" class="w-full aspect-[4/3] object-cover object-[50%_20%]">
+            </div>
+          </figure>
+          <figure class="shutter-item">
+            <div class="gallery-trigger rounded-xl overflow-hidden shadow-md" data-caption="Các nghiên cứu viên trẻ của Viện Thiết kế tàu quân sự xây dựng phương án thiết kế, chế tạo sản phẩm mới. (Ảnh: HOÀNG TRIỀU)">
+              <img src="./public/assets/aistudio/Các nghiên cứu viên trẻ của Viện Thiết kế tàu quân sự xây dựng phương án thiết kế, chế tạo sản ph (2).jpg" alt="Nghiên cứu viên trẻ tính toán mô phỏng" loading="lazy" decoding="async" class="w-full aspect-[4/3] object-cover object-[50%_20%]">
+            </div>
+          </figure>
+          <figure class="shutter-item">
+            <div class="gallery-trigger rounded-xl overflow-hidden shadow-md" data-caption="Các nghiên cứu viên trẻ của Viện Thiết kế tàu quân sự xây dựng phương án thiết kế, chế tạo sản phẩm mới. (Ảnh: HOÀNG TRIỀU)">
+              <img src="./public/assets/aistudio/Các nghiên cứu viên trẻ của Viện Thiết kế tàu quân sự xây dựng phương án thiết kế, chế tạo sản ph (3).jpg" alt="Nghiên cứu viên trẻ thiết kế sản phẩm mới" loading="lazy" decoding="async" class="w-full aspect-[4/3] object-cover object-[50%_20%]">
+            </div>
+          </figure>
+          <figure class="shutter-item">
+            <div class="gallery-trigger rounded-xl overflow-hidden shadow-md" data-caption="Các nghiên cứu viên trẻ của Viện Thiết kế tàu quân sự xây dựng phương án thiết kế, chế tạo sản phẩm mới. (Ảnh: HOÀNG TRIỀU)">
+              <img src="./public/assets/aistudio/Các nghiên cứu viên trẻ của Viện Thiết kế tàu quân sự xây dựng phương án thiết kế, chế tạo sản ph.jpg" alt="Kỹ sư Viện Thiết kế tàu quân sự" loading="lazy" decoding="async" class="w-full aspect-[4/3] object-cover object-[50%_20%]">
+            </div>
+          </figure>
+        </div>
+        <p class="mt-3 text-xs sm:text-sm opacity-80 italic text-center">
+          Các nghiên cứu viên trẻ của Viện Thiết kế tàu quân sự xây dựng phương án thiết kế, chế tạo sản phẩm mới. (Ảnh: HOÀNG TRIỀU)
+        </p>
+      </div>
+    </section>
+
+    <!-- ======================================================= -->
+    <!-- DẢI CHUYỂN TIẾP GRADIENT SANG MỤC 3                     -->
+    <!-- ======================================================= -->
+    <div class="w-full h-20 bg-gradient-to-b from-[#E6F0F5] to-[#16324F]" aria-hidden="true"></div>
+
+    <!-- ======================================================= -->
+    <!-- MỤC 3: Chinh phục công nghệ dưới nước (Tầng 3: -50m)     -->
+    <!-- ======================================================= -->
+    <section id="muc-3" data-layer="deep" class="pt-6 pb-20 bg-[#16324F] text-[#F4F5EE]">
+      <!-- H2 Section Heading -->
+      <div class="max-w-5xl mx-auto px-4 sm:px-6 pt-4 mb-10 text-center">
+        <div class="flex items-center justify-center gap-4 mb-5" aria-hidden="true">
+          <span class="h-px w-16 sm:w-28 bg-gradient-to-r from-transparent to-[#4CC3E0]/80"></span>
+          <span class="w-2.5 h-2.5 rotate-45 bg-[#4CC3E0] ring-4 ring-[#4CC3E0]/20"></span>
+          <span class="h-px w-16 sm:w-28 bg-gradient-to-l from-transparent to-[#4CC3E0]/80"></span>
+        </div>
+        <h2 class="font-serif font-black text-3xl sm:text-5xl lg:text-[50px] leading-[1.18] tracking-tight text-[#F4F5EE]">
+          Chinh phục công nghệ dưới nước
+        </h2>
+        <div class="mt-5 flex items-center justify-center gap-2" aria-hidden="true">
+          <span class="h-1 w-16 rounded-full bg-[#4CC3E0]"></span>
+          <span class="h-1 w-4 rounded-full bg-[#D49B35]"></span>
+        </div>
+      </div>
+
+      <!-- Đoạn 1 Mục 3 -->
+      <div class="article-column article-body px-4 sm:px-6">
+        <p>
+          Tại xưởng chế thử, Trung tá Bùi Tuấn Minh, Phó Trưởng phòng Vũ khí khí tài, thư ký khoa học đề tài UUV, hào hứng kể về những ngày nghiên cứu phương tiện ngầm không người lái. Cũng như những ngày đầu nghiên cứu USV, anh Minh và các đồng đội gần như phải bắt đầu từ con số 0, trong khi thời gian dành cho nghiên cứu, thiết kế và chế tạo sản phẩm chỉ có 12 tháng. Công nghệ phương tiện ngầm được các quốc gia bảo mật chặt chẽ, nguồn tài liệu chuyên ngành mà nhóm có thể tiếp cận rất hạn chế. Nhóm phải tự tìm tòi tài liệu, kế thừa kinh nghiệm thiết kế tàu nổi của Viện và ứng dụng các phần mềm mô phỏng 3D chuyên dụng, kết hợp công cụ trí tuệ nhân tạo (AI) để tính toán sức cản, tối ưu thiết kế trước khi gia công nhằm tiết kiệm chi phí.
+        </p>
+      </div>
+
+      <!-- Vị trí 11: Ảnh tràn lề mở mục (1 ảnh) -->
+      <figure class="max-w-6xl mx-auto px-4 sm:px-6 my-12">
+        <div class="gallery-trigger rounded-xl overflow-hidden shadow-2xl border border-[#4CC3E0]/25" data-caption="Phương tiện ngầm không người lái (UUV) do Viện Thiết kế tàu quân sự nghiên cứu, chế tạo. (Ảnh: HOÀNG TRIỀU)">
+          <img src="./public/assets/aistudio/UUV. ẢNH HOÀNG TRIỀU_15.jpg" alt="Phương tiện ngầm không người lái UUV" loading="lazy" decoding="async" class="w-full max-h-[75vh] object-cover">
+        </div>
+        <figcaption class="mt-3 text-sm opacity-80 italic text-center">
+          Phương tiện ngầm không người lái (UUV) do Viện Thiết kế tàu quân sự nghiên cứu, chế tạo. (Ảnh: HOÀNG TRIỀU)
+        </figcaption>
+      </figure>
+
+      <!-- Đoạn 2 Mục 3 -->
+      <div class="article-column article-body px-4 sm:px-6">
+        <p>
+          Hoạt động dưới mặt nước, UUV đặt ra 4 thách thức kỹ thuật đặc thù. Trước tiên là khả năng bảo đảm độ kín nước và chịu áp lực. Ở độ sâu khoảng 50m, áp lực nước tác động lên thân vỏ rất lớn. Những sai sót trong thiết kế, lựa chọn vật liệu hay chế tạo đều có thể dẫn đến biến dạng thân vỏ hoặc rò rỉ nước, gây hư hỏng thiết bị. Thách thức thứ hai là khả năng kiểm soát trạng thái lơ lửng. Khác với phương tiện hoạt động trên mặt nước, UUV phải có khả năng lặn, nổi và duy trì trạng thái ổn định ở độ sâu mong muốn.
+        </p>
+      </div>
+
+      <!-- Vị trí 12: Cụm 2 ảnh song song (Diptych – 2 ảnh) -->
+      <div class="max-w-5xl mx-auto px-4 sm:px-6 my-12">
+        <div class="shutter-grid grid grid-cols-1 md:grid-cols-2 gap-5">
+          <figure class="shutter-item">
+            <div class="gallery-trigger rounded-xl overflow-hidden border border-[#4CC3E0]/25 shadow-lg" data-caption="Chế thử và kiểm tra thiết bị ngầm không người lái UUV tại xưởng. (Ảnh: HOÀNG TRIỀU)">
+              <img src="./public/assets/aistudio/UUV. ẢNH HOÀNG TRIỀU_2.jpg" alt="Chế thử UUV tại xưởng" loading="lazy" decoding="async" class="w-full aspect-[3/2] object-cover object-[50%_20%]">
+            </div>
+          </figure>
+          <figure class="shutter-item">
+            <div class="gallery-trigger rounded-xl overflow-hidden border border-[#4CC3E0]/25 shadow-lg" data-caption="Nghiên cứu, hoàn thiện kết cấu thân vỏ phương tiện ngầm UUV. (Ảnh: HOÀNG TRIỀU)">
+              <img src="./public/assets/aistudio/UUV. ẢNH HOÀNG TRIỀU_14.jpg" alt="Hoàn thiện kết cấu UUV" loading="lazy" decoding="async" class="w-full aspect-[3/2] object-cover object-[50%_20%]">
+            </div>
+          </figure>
+        </div>
+        <p class="mt-3 text-xs sm:text-sm opacity-80 italic text-center">
+          Chế thử và kiểm tra kỹ thuật phương tiện ngầm không người lái UUV tại xưởng. (Ảnh: HOÀNG TRIỀU)
+        </p>
+      </div>
+
+      <!-- Đoạn 3 Mục 3 -->
+      <div class="article-column article-body px-4 sm:px-6">
+        <p>
+          Thách thức thứ 3 là duy trì liên lạc và kết nối dưới nước. Do khả năng truyền sóng vô tuyến (RF) bị hạn chế rất lớn trong môi trường nước, nhóm nghiên cứu phải chuyển sang ứng dụng các phương án kết nối đặc thù như cáp quang và sóng thủy âm để truyền dữ liệu về trạm điều khiển. Thách thức thứ 4 đến từ những rủi ro trong quá trình thử nghiệm thực địa. So với USV, việc thử nghiệm UUV phức tạp hơn nhiều do nguy cơ mất dấu thiết bị dưới nước. Đã không ít lần, các cán bộ, kỹ sư của viện phải trực tiếp lặn tìm phương tiện. Những dòng chảy phức tạp, những vật cản dưới biển không thể quan sát bằng mắt thường khiến công tác thử nghiệm càng thêm khó khăn. Đội ngũ kỹ sư phải dựa vào dữ liệu đo lường để đánh giá tính năng của sản phẩm, đồng thời đặc biệt chú trọng các phương án bảo đảm an toàn, hạn chế nguy cơ thất lạc, hư hỏng thiết bị.
+        </p>
+      </div>
+
+      <!-- Vị trí 13: ★ NỀN NHẤN ĐẶC BIỆT 4 – “4 Thách thức dưới độ sâu 50m” -->
+      <section class="my-14 py-14 px-4 sm:px-6 bg-[#1D3E5E] text-[#F4F5EE] border-y border-[#1E88A8] relative overflow-hidden">
+        <div class="max-w-6xl mx-auto relative z-10">
+          <!-- 4 Interactive Tactical Cards with Sonar Pulse -->
+          <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 mb-10">
+            <div class="sonar-card relative bg-[#16324F] border border-[#1E88A8]/60 hover:border-[#4CC3E0] rounded-xl p-4 flex items-center gap-3.5 transition-colors overflow-hidden">
+              <div class="relative w-10 h-10 flex items-center justify-center shrink-0">
+                <span class="sonar-ring absolute inset-0 rounded-full border border-[#4CC3E0]/70"></span>
+                <span class="font-tech text-sm font-bold text-[#4CC3E0] bg-[#1D3E5E] w-9 h-9 rounded-full flex items-center justify-center border border-[#4CC3E0]/40">01</span>
+              </div>
+              <h4 class="font-tech text-sm sm:text-base font-bold text-[#D49B35] leading-snug">Kín nước và áp lực độ sâu 50m</h4>
+            </div>
+
+            <div class="sonar-card relative bg-[#16324F] border border-[#1E88A8]/60 hover:border-[#4CC3E0] rounded-xl p-4 flex items-center gap-3.5 transition-colors overflow-hidden">
+              <div class="relative w-10 h-10 flex items-center justify-center shrink-0">
+                <span class="sonar-ring absolute inset-0 rounded-full border border-[#4CC3E0]/70"></span>
+                <span class="font-tech text-sm font-bold text-[#4CC3E0] bg-[#1D3E5E] w-9 h-9 rounded-full flex items-center justify-center border border-[#4CC3E0]/40">02</span>
+              </div>
+              <h4 class="font-tech text-sm sm:text-base font-bold text-[#D49B35] leading-snug">Kiểm soát trạng thái lơ lửng</h4>
+            </div>
+
+            <div class="sonar-card relative bg-[#16324F] border border-[#1E88A8]/60 hover:border-[#4CC3E0] rounded-xl p-4 flex items-center gap-3.5 transition-colors overflow-hidden">
+              <div class="relative w-10 h-10 flex items-center justify-center shrink-0">
+                <span class="sonar-ring absolute inset-0 rounded-full border border-[#4CC3E0]/70"></span>
+                <span class="font-tech text-sm font-bold text-[#4CC3E0] bg-[#1D3E5E] w-9 h-9 rounded-full flex items-center justify-center border border-[#4CC3E0]/40">03</span>
+              </div>
+              <h4 class="font-tech text-sm sm:text-base font-bold text-[#D49B35] leading-snug">Kết nối cáp quang và sóng thủy âm</h4>
+            </div>
+
+            <div class="sonar-card relative bg-[#16324F] border border-[#1E88A8]/60 hover:border-[#4CC3E0] rounded-xl p-4 flex items-center gap-3.5 transition-colors overflow-hidden">
+              <div class="relative w-10 h-10 flex items-center justify-center shrink-0">
+                <span class="sonar-ring absolute inset-0 rounded-full border border-[#4CC3E0]/70"></span>
+                <span class="font-tech text-sm font-bold text-[#4CC3E0] bg-[#1D3E5E] w-9 h-9 rounded-full flex items-center justify-center border border-[#4CC3E0]/40">04</span>
+              </div>
+              <h4 class="font-tech text-sm sm:text-base font-bold text-[#D49B35] leading-snug">Thử nghiệm thực địa và chống mất dấu</h4>
+            </div>
+          </div>
+
+          <!-- Lưới 3 ảnh cận cảnh UUV -->
+          <div class="shutter-grid grid grid-cols-1 md:grid-cols-3 gap-5">
+            <figure class="shutter-item">
+              <div class="gallery-trigger rounded-xl overflow-hidden border border-[#4CC3E0]/30" data-caption="Cận cảnh chi tiết phương tiện ngầm không người lái UUV. (Ảnh: HOÀNG TRIỀU)">
+                <img src="./public/assets/aistudio/UUV. ẢNH HOÀNG TRIỀU_6.jpg" alt="Cận cảnh chi tiết UUV" loading="lazy" decoding="async" class="w-full aspect-[3/2] object-cover object-[50%_20%]">
+              </div>
+            </figure>
+            <figure class="shutter-item">
+              <div class="gallery-trigger rounded-xl overflow-hidden border border-[#4CC3E0]/30" data-caption="Kiểm tra hệ thống đẩy và thân vỏ UUV. (Ảnh: HOÀNG TRIỀU)">
+                <img src="./public/assets/aistudio/UUV. ẢNH HOÀNG TRIỀU_7.jpg" alt="Kiểm tra hệ thống đẩy UUV" loading="lazy" decoding="async" class="w-full aspect-[3/2] object-cover object-[50%_20%]">
+              </div>
+            </figure>
+            <figure class="shutter-item">
+              <div class="gallery-trigger rounded-xl overflow-hidden border border-[#4CC3E0]/30" data-caption="Phương tiện ngầm không người lái UUV hoàn thiện tại Viện Thiết kế tàu quân sự. (Ảnh: HOÀNG TRIỀU)">
+                <img src="./public/assets/aistudio/UUV. ẢNH HOÀNG TRIỀU_5.jpg" alt="UUV hoàn thiện tại Viện Thiết kế tàu quân sự" loading="lazy" decoding="async" class="w-full aspect-[3/2] object-cover object-[50%_20%]">
+              </div>
+            </figure>
+          </div>
+          <p class="mt-3 text-xs sm:text-sm text-[#F4F5EE]/80 italic text-center">
+            Cận cảnh các chi tiết kỹ thuật và kết cấu thân vỏ chịu áp lực của UUV. (Ảnh: HOÀNG TRIỀU)
+          </p>
+        </div>
+      </section>
+
+      <!-- Đoạn 4 (đoạn cuối) Mục 3 -->
+      <div class="article-column article-body px-4 sm:px-6">
+        <p>
+          Đề tài UUV được triển khai muộn hơn đề tài USV. Tuy vậy, đến cuối năm 2025, viện đã hoàn thiện một sản phẩm UUV thuộc đề tài khoa học cấp cơ sở. Tháng 6-2026, viện tiếp tục nghiên cứu, phát triển một sản phẩm UUV mới thuộc đề tài cấp Tổng cục Công nghiệp Quốc phòng, với thời gian thực hiện 12 tháng; sản phẩm này cũng lần đầu được giới thiệu tại Triển lãm Quốc phòng quốc tế Việt Nam 2026. Các sản phẩm UUV đều do đội ngũ kỹ sư của viện tự chủ nghiên cứu, thiết kế và chế tạo. Theo Đại tá Phạm Quang Chiến, những khó khăn rất thực tế trong quá trình nghiên cứu, thử nghiệm USV và UUV cũng đặt ra yêu cầu đầu tư thêm các hệ thống phần mềm mô phỏng hiện đại, xây dựng trường thử số để phục vụ nghiên cứu phương tiện không người lái và tàu đặc chủng. Việc tăng cường năng lực nghiên cứu, kiểm chứng trên môi trường số trước khi thử nghiệm thực địa sẽ góp phần tiết kiệm nguồn lực, giảm thiểu rủi ro và tạo thêm điều kiện cho đội ngũ kỹ sư phát huy sức sáng tạo.
+        </p>
+      </div>
+
+      <!-- Vị trí 14: Cụm 2 ảnh đối xứng kết bài (2 ảnh đặt ở cuối cùng) -->
+      <div class="max-w-5xl mx-auto px-4 sm:px-6 mt-12">
+        <div class="shutter-grid grid grid-cols-1 md:grid-cols-2 gap-5">
+          <figure class="shutter-item">
+            <div class="gallery-trigger rounded-xl overflow-hidden border border-[#4CC3E0]/25 shadow-lg" data-caption="Sản phẩm UUV do đội ngũ kỹ sư Viện Thiết kế tàu quân sự tự chủ nghiên cứu, thiết kế và chế tạo. (Ảnh: HOÀNG TRIỀU)">
+              <img src="./public/assets/aistudio/UUV. ẢNH HOÀNG TRIỀU_24.jpg" alt="Sản phẩm UUV tại Viện Thiết kế tàu quân sự" loading="lazy" decoding="async" class="w-full aspect-[3/2] object-cover object-[50%_20%]">
+            </div>
+          </figure>
+          <figure class="shutter-item">
+            <div class="gallery-trigger rounded-xl overflow-hidden border border-[#4CC3E0]/25 shadow-lg" data-caption="Phương tiện ngầm không người lái UUV giới thiệu tại Triển lãm Quốc phòng quốc tế Việt Nam 2026. (Ảnh: HOÀNG TRIỀU)">
+              <img src="./public/assets/aistudio/UUV. ẢNH HOÀNG TRIỀU_10.jpg" alt="UUV tại Triển lãm Quốc phòng quốc tế Việt Nam 2026" loading="lazy" decoding="async" class="w-full aspect-[3/2] object-cover object-[50%_20%]">
+            </div>
+          </figure>
+        </div>
+        <p class="mt-3 text-xs sm:text-sm opacity-80 italic text-center">
+          Các sản phẩm UUV do đội ngũ kỹ sư Viện Thiết kế tàu quân sự tự chủ nghiên cứu, thiết kế và chế tạo. (Ảnh: HOÀNG TRIỀU)
+        </p>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- ========================================================= -->
+  <!-- LIGHTBOX MODAL                                            -->
+  <!-- ========================================================= -->
+  <div id="lightbox" class="fixed inset-0 z-[100] hidden bg-[#16324F]/95 backdrop-blur-md flex-col items-center justify-center p-4 sm:p-6" role="dialog" aria-modal="true" aria-label="Xem ảnh phóng to">
+    <!-- Top Bar -->
+    <div class="w-full max-w-6xl flex items-center justify-between text-[#F4F5EE] mb-3 font-tech text-sm">
+      <span id="lightbox-counter" class="px-3 py-1 rounded bg-[#1D3E5E] border border-[#4CC3E0]/30 text-[#4CC3E0]">1 / 35</span>
+      <button id="lightbox-close" type="button" class="p-2 rounded-lg bg-[#1D3E5E] hover:bg-[#1E88A8] text-[#F4F5EE] transition-colors" aria-label="Đóng hộp ảnh">
+        <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="w-5 h-5" aria-hidden="true"><path d="M18 6 6 18"></path><path d="m6 6 12 12"></path></svg>
+      </button>
+    </div>
+
+    <!-- Image Stage -->
+    <div id="lightbox-stage" class="relative w-full max-w-6xl flex-1 flex items-center justify-center min-h-0">
+      <button id="lightbox-prev" type="button" class="absolute left-1 sm:left-3 z-10 p-2.5 sm:p-3 rounded-full bg-[#1D3E5E]/90 hover:bg-[#1E88A8] border border-[#4CC3E0]/30 text-[#F4F5EE] transition-colors" aria-label="Ảnh trước">
+        <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="w-6 h-6" aria-hidden="true"><path d="m15 18-6-6 6-6"></path></svg>
+      </button>
+
+      <img id="lightbox-img" src="" alt="" class="max-h-[78vh] max-w-full object-contain rounded-lg shadow-2xl select-none">
+
+      <button id="lightbox-next" type="button" class="absolute right-1 sm:right-3 z-10 p-2.5 sm:p-3 rounded-full bg-[#1D3E5E]/90 hover:bg-[#1E88A8] border border-[#4CC3E0]/30 text-[#F4F5EE] transition-colors" aria-label="Ảnh tiếp theo">
+        <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="w-6 h-6" aria-hidden="true"><path d="m9 18 6-6-6-6"></path></svg>
+      </button>
+    </div>
+
+    <!-- Caption -->
+    <p id="lightbox-caption" class="mt-3 max-w-4xl text-center text-sm sm:text-base text-[#F4F5EE]/90 italic"></p>
+  </div>
+
+  <!-- ========================================================= -->
+  <!-- VANILLA JS + GSAP SCROLLTRIGGER                           -->
+  <!-- ========================================================= -->
+  <script>
+    document.addEventListener('DOMContentLoaded', () => {
+      const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+      // 1. 3-Layer Scroll Morph
+      const morphStage = document.getElementById('morph-stage');
+      const sec1 = document.getElementById('muc-1');
+      const sec2 = document.getElementById('muc-2');
+      const sec3 = document.getElementById('muc-3');
+
+      function setLayerState(layer) {
+        if (morphStage) {
+          morphStage.classList.remove('layer-sky', 'layer-sea', 'layer-deep');
+          morphStage.classList.add('layer-' + layer);
+        }
+      }
+
+      // 3. GSAP + ScrollTrigger Animations
+      if (!prefersReducedMotion && window.gsap && window.ScrollTrigger) {
+        gsap.registerPlugin(ScrollTrigger);
+
+        // Hero Vertical Strata Parallax
+        gsap.to('.hero-strata-sky img', {
+          yPercent: -8,
+          ease: 'none',
+          scrollTrigger: { trigger: '#hero-section', start: 'top top', end: 'bottom top', scrub: true }
+        });
+        gsap.to('.hero-strata-sea img', {
+          yPercent: 4,
+          ease: 'none',
+          scrollTrigger: { trigger: '#hero-section', start: 'top top', end: 'bottom top', scrub: true }
+        });
+        gsap.to('.hero-strata-deep img', {
+          yPercent: 10,
+          ease: 'none',
+          scrollTrigger: { trigger: '#hero-section', start: 'top top', end: 'bottom top', scrub: true }
+        });
+
+        // 3-Layer Scroll Morph Triggers
+        if (sec1) {
+          ScrollTrigger.create({
+            trigger: sec1,
+            start: 'top 60%',
+            end: 'bottom 45%',
+            onEnter: () => setLayerState('sky'),
+            onEnterBack: () => setLayerState('sky')
+          });
+        }
+        if (sec2) {
+          ScrollTrigger.create({
+            trigger: sec2,
+            start: 'top 55%',
+            end: 'bottom 45%',
+            onEnter: () => setLayerState('sea'),
+            onEnterBack: () => setLayerState('sea')
+          });
+        }
+        if (sec3) {
+          ScrollTrigger.create({
+            trigger: sec3,
+            start: 'top 55%',
+            end: 'bottom bottom',
+            onEnter: () => setLayerState('deep'),
+            onEnterBack: () => setLayerState('deep')
+          });
+        }
+
+        // Subtle Stagger Wave Entrance (never hides images at opacity 0)
+        document.querySelectorAll('.shutter-grid').forEach(grid => {
+          const items = grid.querySelectorAll('.shutter-item');
+          if (!items.length) return;
+          gsap.from(items, {
+            y: 12,
+            duration: 0.55,
+            stagger: 0.06,
+            ease: 'power2.out',
+            clearProps: 'transform',
+            scrollTrigger: {
+              trigger: grid,
+              start: 'top 88%',
+              once: true
+            }
+          });
+        });
+
+        // Sonar Pulse Cards Sequential Reveal (never hides cards at opacity 0)
+        const sonarCards = document.querySelectorAll('.sonar-card');
+        if (sonarCards.length) {
+          gsap.from(sonarCards, {
+            y: 14,
+            duration: 0.55,
+            stagger: 0.1,
+            ease: 'power2.out',
+            clearProps: 'transform',
+            scrollTrigger: {
+              trigger: sonarCards[0],
+              start: 'top 88%',
+              once: true,
+              onEnter: () => {
+                sonarCards.forEach(c => c.classList.add('sonar-active'));
+              }
+            }
+          });
+        }
+
+        // Counter Up Animation
+        document.querySelectorAll('.counter-up').forEach(el => {
+          const targetVal = parseInt(el.dataset.target, 10);
+          if (isNaN(targetVal)) return;
+          const obj = { val: 0 };
+          gsap.to(obj, {
+            val: targetVal,
+            duration: 1.5,
+            ease: 'power2.out',
+            scrollTrigger: {
+              trigger: el,
+              start: 'top 90%',
+              once: true
+            },
+            onUpdate: () => {
+              const num = Math.round(obj.val);
+              el.textContent = num >= 1000 ? num.toString().replace(/\B(?=(\d{3})+(?!\d))/g, '.') : num.toString();
+            }
+          });
+        });
+
+        window.addEventListener('load', () => {
+          ScrollTrigger.refresh();
+        });
+      }
+
+      // 4. Lightbox for all Gallery Images (auto-synced total count)
+      const triggers = Array.from(document.querySelectorAll('.gallery-trigger'));
+      const galleryItems = triggers.map(el => {
+        const img = el.querySelector('img');
+        return {
+          src: img ? img.getAttribute('src') : '',
+          alt: img ? img.getAttribute('alt') : '',
+          caption: el.dataset.caption || (img ? img.getAttribute('alt') : '')
+        };
+      });
+
+      const lightbox = document.getElementById('lightbox');
+      const lbImg = document.getElementById('lightbox-img');
+      const lbCaption = document.getElementById('lightbox-caption');
+      const lbCounter = document.getElementById('lightbox-counter');
+      const lbClose = document.getElementById('lightbox-close');
+      const lbPrev = document.getElementById('lightbox-prev');
+      const lbNext = document.getElementById('lightbox-next');
+      let currentIdx = 0;
+
+      if (lbCounter && galleryItems.length) {
+        lbCounter.textContent = '1 / ' + galleryItems.length;
+      }
+
+      function renderLightbox(index) {
+        if (!galleryItems.length) return;
+        currentIdx = (index + galleryItems.length) % galleryItems.length;
+        const item = galleryItems[currentIdx];
+        if (lbImg) {
+          lbImg.src = item.src;
+          lbImg.alt = item.alt;
+        }
+        if (lbCaption) lbCaption.textContent = item.caption;
+        if (lbCounter) lbCounter.textContent = (currentIdx + 1) + ' / ' + galleryItems.length;
+      }
+
+      function openLightbox(index) {
+        if (!lightbox) return;
+        renderLightbox(index);
+        lightbox.classList.remove('hidden');
+        lightbox.classList.add('flex');
+        document.body.style.overflow = 'hidden';
+      }
+
+      function closeLightbox() {
+        if (!lightbox) return;
+        lightbox.classList.add('hidden');
+        lightbox.classList.remove('flex');
+        document.body.style.overflow = '';
+      }
+
+      triggers.forEach((el, idx) => {
+        el.addEventListener('click', () => openLightbox(idx));
+      });
+
+      if (lbClose) lbClose.addEventListener('click', closeLightbox);
+      if (lbPrev) lbPrev.addEventListener('click', () => renderLightbox(currentIdx - 1));
+      if (lbNext) lbNext.addEventListener('click', () => renderLightbox(currentIdx + 1));
+
+      if (lightbox) {
+        lightbox.addEventListener('click', (e) => {
+          if (e.target === lightbox || e.target.id === 'lightbox-stage') {
+            closeLightbox();
+          }
+        });
+      }
+
+      document.addEventListener('keydown', (e) => {
+        if (!lightbox || lightbox.classList.contains('hidden')) return;
+        if (e.key === 'Escape') closeLightbox();
+        if (e.key === 'ArrowLeft') renderLightbox(currentIdx - 1);
+        if (e.key === 'ArrowRight') renderLightbox(currentIdx + 1);
+      });
+
+      // Touch swipe support on mobile
+      let touchStartX = 0;
+      if (lightbox) {
+        lightbox.addEventListener('touchstart', (e) => {
+          touchStartX = e.changedTouches[0].screenX;
+        }, { passive: true });
+        lightbox.addEventListener('touchend', (e) => {
+          const deltaX = e.changedTouches[0].screenX - touchStartX;
+          if (Math.abs(deltaX) > 45) {
+            if (deltaX > 0) renderLightbox(currentIdx - 1);
+            else renderLightbox(currentIdx + 1);
+          }
+        }, { passive: true });
+      }
+    });
+  </script>
+</body>
+</html>

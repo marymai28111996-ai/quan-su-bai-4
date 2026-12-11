@@ -1,0 +1,6 @@
+{
+  "name": "Bài 4: Làm chủ công nghệ phòng thủ không gian",
+  "description": "Longform báo chí: Công nghiệp quốc phòng Việt Nam - Sức mạnh nội lực — Làm chủ công nghệ phòng thủ không gian (UAV, USV, UUV).",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
