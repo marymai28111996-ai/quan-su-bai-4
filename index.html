@@ -154,12 +154,13 @@
     }
 
     /* Hero Cover Typography Enhancements */
-    .hero-radial-scrim {
-      background: radial-gradient(
-        ellipse 72% 68% at 40% 52%,
-        rgba(9, 22, 38, 0.88) 0%,
-        rgba(11, 27, 46, 0.62) 48%,
-        rgba(15, 36, 59, 0) 78%
+    .hero-bottom-gradient {
+      background: linear-gradient(
+        to top,
+        rgba(7, 19, 34, 0.96) 0%,
+        rgba(10, 26, 46, 0.84) 38%,
+        rgba(15, 36, 59, 0.56) 72%,
+        rgba(15, 36, 59, 0.28) 100%
       );
     }
     .hero-gold-shadow {
@@ -201,37 +202,26 @@
   <!-- ========================================================= -->
   <!-- HERO SECTION — PHƯƠNG ÁN A: MẶT CẮT 3 TẦNG KHÔNG GIAN     -->
   <!-- ========================================================= -->
-  <section id="hero-section" class="relative min-h-screen w-full bg-[#0F243B] text-[#F4F5EE] flex flex-col lg:block overflow-hidden">
+  <section id="hero-section" class="relative min-h-screen w-full bg-[#0F243B] text-[#F4F5EE] flex items-center justify-center overflow-hidden">
 
+    <!-- Full-Screen Bottom-to-Top Gradient Overlay -->
+    <div class="hero-bottom-gradient pointer-events-none absolute inset-0 w-full h-full z-10" aria-hidden="true"></div>
 
+    <!-- Centered Editorial Cover Typography -->
+    <div class="relative z-20 w-full max-w-7xl mx-auto px-5 sm:px-10 pt-28 pb-12 sm:pt-36 sm:pb-14 lg:pt-44 lg:pb-16 min-h-screen flex items-center justify-center">
+      <div class="relative isolate max-w-4xl w-full flex flex-col items-center text-center gap-4">
 
-    <!-- Desktop Left-to-Right Scrim Gradient Overlay -->
-    <div class="hidden lg:block pointer-events-none absolute inset-y-0 left-0 w-4/5 z-10 bg-gradient-to-r from-[#0F243B]/95 via-[#0F243B]/90 to-transparent" aria-hidden="true"></div>
-
-    <!-- Left Editorial Cover Typography (Unboxed, Open Magazine Style) -->
-    <div class="relative z-20 w-full max-w-7xl mx-auto px-5 sm:px-10 pt-10 pb-8 lg:py-16 lg:min-h-screen flex items-center">
-      <div class="relative isolate pl-6 sm:pl-8 max-w-3xl flex flex-col items-start gap-4">
-        <!-- Localized Radial Dark Halo behind Cover Typography -->
-        <div class="hero-radial-scrim pointer-events-none absolute -inset-x-8 -inset-y-10 sm:-inset-x-12 sm:-inset-y-12 -z-10" aria-hidden="true"></div>
-
-        <!-- 4px Glowing Vertical Technical Line with 2 Diamond Terminals -->
-        <div class="pointer-events-none absolute left-0 top-1 bottom-1 w-[4px] flex flex-col items-center" aria-hidden="true">
-          <span class="w-2.5 h-2.5 -mt-1 rotate-45 bg-[#67E8F9] border border-[#E0F9FF] shadow-[0_0_10px_rgba(103,232,249,0.9)] shrink-0"></span>
-          <span class="w-full flex-1 bg-gradient-to-b from-[#4CC3E0] via-[#7BD8EA] to-[#D49B35] shadow-[0_0_14px_rgba(76,195,224,0.55),0_0_24px_rgba(212,155,53,0.3)]"></span>
-          <span class="w-2.5 h-2.5 -mb-1 rotate-45 bg-[#F7CE68] border border-[#FFF7D6] shadow-[0_0_10px_rgba(247,206,104,0.9)] shrink-0"></span>
-        </div>
-
-        <div class="inline-flex items-center px-3.5 py-1.5 rounded-md bg-[#0B1B2E]/65 backdrop-blur-md border border-[#E5B84B]/55 shadow-[0_4px_18px_rgba(8,20,36,0.45)] font-tech text-[13px] sm:text-[14px] font-semibold tracking-[0.12em] text-[#FCE29F] uppercase">
+        <div class="inline-flex items-center justify-center px-3.5 py-1.5 rounded-md bg-[#0B1B2E]/65 backdrop-blur-md border border-[#E5B84B]/55 shadow-[0_4px_18px_rgba(8,20,36,0.45)] font-tech text-[13px] sm:text-[14px] font-semibold tracking-[0.12em] text-[#FCE29F] uppercase">
           ★ Công nghiệp quốc phòng Việt Nam - Sức mạnh nội lực ★
         </div>
 
-        <div class="flex flex-wrap items-center gap-3">
+        <div class="flex flex-wrap items-center justify-center gap-3">
           <span class="inline-flex items-center px-3.5 py-1 rounded border border-[#FFF6D6]/70 bg-gradient-to-b from-[#FFF3C4] via-[#F2C14E] to-[#C8881E] shadow-[0_4px_16px_rgba(212,155,53,0.45)] font-tech text-sm sm:text-base font-bold tracking-widest text-[#0D2137] uppercase">
             BÀI 4
           </span>
         </div>
 
-        <h1 class="flex flex-col items-start">
+        <h1 class="flex flex-col items-center text-center">
           <span class="block font-serif font-bold text-[26px] sm:text-5xl lg:text-[50px] xl:text-[54px] leading-[1.15] pt-[0.12em] pb-[0.1em] tracking-[0.03em] text-[#F8FAFC] [text-shadow:0_2px_0_#0A1626,0_4px_18px_rgba(8,20,36,0.95)]">
             LÀM CHỦ CÔNG NGHỆ
           </span>
@@ -249,29 +239,17 @@
       </div>
     </div>
 
-    <!-- 3 Full-Bleed Horizontal Strata Bands Stacked Tightly (No Gaps) -->
-    <div class="relative z-0 flex flex-col w-full h-[450px] sm:h-[540px] lg:h-full lg:absolute lg:inset-0">
-      <!-- Tầng trên (1/3 trên): +3.000M • KHÔNG PHẬN — UAV -->
-      <div class="hero-strata hero-strata-sky relative flex-1 overflow-hidden">
-        <img src="./public/assets/aistudio/bia-1.jpg" fetchpriority="high" decoding="async" class="w-full h-full object-cover object-[65%_40%]">
-        <div class="lg:hidden absolute inset-0 bg-gradient-to-r from-[#0F243B]/80 via-[#16324F]/45 to-transparent"></div>
-
-      </div>
-
-      <!-- Tầng giữa (1/3 giữa): 0M • MẶT BIỂN — USV -->
-      <div class="hero-strata hero-strata-sea relative flex-1 overflow-hidden">
-        <img src="./public/assets/aistudio/bia-2.jpg" fetchpriority="high" decoding="async" class="w-full h-full object-cover object-[60%_45%]">
-        <div class="lg:hidden absolute inset-0 bg-gradient-to-r from-[#0F243B]/80 via-[#16324F]/45 to-transparent"></div>
-
-
-      </div>
-
-      <!-- Tầng đáy (1/3 dưới): -50M • LÒNG BIỂN — UUV -->
-      <div class="hero-strata hero-strata-deep relative flex-1 overflow-hidden">
-        <img src="./public/assets/aistudio/bia-3.jpg"  fetchpriority="high" decoding="async" class="w-full h-full object-cover object-[65%_50%]">
-        <div class="lg:hidden absolute inset-0 bg-gradient-to-r from-[#0F243B]/80 via-[#16324F]/45 to-[#16324F]/35"></div>
-
-      </div>
+    <!-- Full-Bleed Looping Background Video -->
+    <div class="absolute inset-0 z-0 w-full h-full overflow-hidden">
+      <video
+        src="./public/assets/aistudio/ky_4_91348962.mp4"
+        autoplay
+        loop
+        muted
+        playsinline
+        preload="auto"
+        class="w-full h-full object-cover object-center"
+      ></video>
     </div>
 
   </section>
@@ -1042,23 +1020,6 @@
       // 3. GSAP + ScrollTrigger Animations
       if (!prefersReducedMotion && window.gsap && window.ScrollTrigger) {
         gsap.registerPlugin(ScrollTrigger);
-
-        // Hero Vertical Strata Parallax
-        gsap.to('.hero-strata-sky img', {
-          yPercent: -8,
-          ease: 'none',
-          scrollTrigger: { trigger: '#hero-section', start: 'top top', end: 'bottom top', scrub: true }
-        });
-        gsap.to('.hero-strata-sea img', {
-          yPercent: 4,
-          ease: 'none',
-          scrollTrigger: { trigger: '#hero-section', start: 'top top', end: 'bottom top', scrub: true }
-        });
-        gsap.to('.hero-strata-deep img', {
-          yPercent: 10,
-          ease: 'none',
-          scrollTrigger: { trigger: '#hero-section', start: 'top top', end: 'bottom top', scrub: true }
-        });
 
         // 3-Layer Scroll Morph Triggers
         if (sec1) {
