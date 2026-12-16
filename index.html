@@ -3,6 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="color-scheme" content="light only">
   <title>Bài 4: Làm chủ công nghệ phòng thủ không gian — Báo Sài Gòn Giải Phóng</title>
   <meta name="description" content="Longform báo chí: Công nghiệp quốc phòng Việt Nam - Sức mạnh nội lực — Làm chủ công nghệ phòng thủ không gian (UAV, USV, UUV).">
   <meta property="og:title" content="Bài 4: Làm chủ công nghệ phòng thủ không gian — Báo Sài Gòn Giải Phóng">
@@ -61,13 +62,43 @@
   <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/ScrollTrigger.min.js" defer></script>
 
   <style>
-    html, body {
+    :root, html, body {
+      color-scheme: light only;
       overflow-x: hidden;
+      overflow-x: clip;
       max-width: 100%;
+      height: auto;
       font-family: 'Be Vietnam Pro', system-ui, sans-serif;
       background-color: #F0F5F9;
       color: #1B241E;
       -webkit-font-smoothing: antialiased;
+    }
+
+    /* Grid/Flex Anti-Overflow & Word Wrapping */
+    .grid > *, .flex > * {
+      min-width: 0;
+    }
+    a, p, figcaption, h1, h2, h3, h4, blockquote {
+      overflow-wrap: anywhere;
+      word-break: break-word;
+    }
+    a {
+      color: inherit;
+    }
+
+    /* WebKit/Safari Compatibility */
+    .backdrop-blur-md {
+      -webkit-backdrop-filter: blur(12px);
+      backdrop-filter: blur(12px);
+    }
+    svg * {
+      transform-box: fill-box;
+    }
+
+    /* Hero Viewport Sizing (safe for iframe-resizer) */
+    #hero-section,
+    .hero-inner-stage {
+      min-height: var(--hero-min-h, min(100vh, 1080px));
     }
 
     /* Typography Rules */
@@ -129,12 +160,22 @@
       cursor: zoom-in;
       overflow: hidden;
       position: relative;
+      user-select: none;
+      -webkit-user-select: none;
+      -webkit-touch-callout: none;
+      touch-action: manipulation;
     }
     .gallery-trigger img {
       transition: transform 0.6s cubic-bezier(0.22, 1, 0.36, 1);
+      -webkit-user-drag: none;
+      user-select: none;
+      -webkit-user-select: none;
+      pointer-events: none;
     }
-    .gallery-trigger:hover img {
-      transform: scale(1.03);
+    @media (hover: hover) and (pointer: fine) {
+      .gallery-trigger:hover img {
+        transform: scale(1.03);
+      }
     }
 
     /* Sonar Pulse Ring */
@@ -148,9 +189,34 @@
         opacity: 0;
       }
     }
-    .sonar-card:hover .sonar-ring,
     .sonar-card.sonar-active .sonar-ring {
       animation: sonarRing 1.8s cubic-bezier(0.16, 1, 0.3, 1) infinite;
+    }
+    @media (hover: hover) and (pointer: fine) {
+      .sonar-card:hover .sonar-ring {
+        animation: sonarRing 1.8s cubic-bezier(0.16, 1, 0.3, 1) infinite;
+      }
+    }
+
+    /* Lightbox Buttons & Image Lock against CMS Dark Mode / Drag */
+    #lightbox-close,
+    #lightbox-prev,
+    #lightbox-next {
+      background-color: #1D3E5E;
+      color: #F4F5EE;
+      touch-action: manipulation;
+    }
+    @media (hover: hover) and (pointer: fine) {
+      #lightbox-close:hover,
+      #lightbox-prev:hover,
+      #lightbox-next:hover {
+        background-color: #1E88A8;
+      }
+    }
+    #lightbox-img {
+      -webkit-user-drag: none;
+      user-select: none;
+      -webkit-user-select: none;
     }
 
     /* Hero Cover Typography Enhancements */
@@ -171,8 +237,8 @@
       background-origin: border-box;
       -webkit-background-clip: text;
       background-clip: text;
+      color: #FFE28A;
       -webkit-text-fill-color: transparent;
-      color: transparent;
     }
     .hero-cyan-shadow {
       filter: drop-shadow(0 3px 0 #0A1626) drop-shadow(0 8px 26px rgba(76, 195, 224, 0.42));
@@ -182,33 +248,24 @@
       background-origin: border-box;
       -webkit-background-clip: text;
       background-clip: text;
+      color: #8CF0FF;
       -webkit-text-fill-color: transparent;
-      color: transparent;
     }
 
-    /* Reduced Motion */
-    @media (prefers-reduced-motion: reduce) {
-      *, *::before, *::after {
-        animation-duration: 0.01ms !important;
-        animation-iteration-count: 1 !important;
-        transition-duration: 0.01ms !important;
-        scroll-behavior: auto !important;
-      }
-    }
   </style>
 </head>
 <body class="bg-[#F0F5F9] text-[#1B241E] selection:bg-[#1E88A8] selection:text-[#F4F5EE]">
 
   <!-- ========================================================= -->
-  <!-- HERO SECTION — PHƯƠNG ÁN A: MẶT CẮT 3 TẦNG KHÔNG GIAN     -->
+  <!-- HERO SECTION — FULL-BLEED LOOPING VIDEO                   -->
   <!-- ========================================================= -->
-  <section id="hero-section" class="relative min-h-screen w-full bg-[#0F243B] text-[#F4F5EE] flex items-center justify-center overflow-hidden">
+  <section id="hero-section" class="relative w-full bg-[#0F243B] text-[#F4F5EE] flex items-center justify-center overflow-hidden">
 
     <!-- Full-Screen Bottom-to-Top Gradient Overlay -->
     <div class="hero-bottom-gradient pointer-events-none absolute inset-0 w-full h-full z-10" aria-hidden="true"></div>
 
     <!-- Centered Editorial Cover Typography -->
-    <div class="relative z-20 w-full max-w-7xl mx-auto px-5 sm:px-10 pt-28 pb-12 sm:pt-36 sm:pb-14 lg:pt-44 lg:pb-16 min-h-screen flex items-center justify-center">
+    <div class="hero-inner-stage relative z-20 w-full max-w-7xl mx-auto px-5 sm:px-10 pt-28 pb-12 sm:pt-36 sm:pb-14 lg:pt-44 lg:pb-16 flex items-center justify-center">
       <div class="relative isolate max-w-4xl w-full flex flex-col items-center text-center gap-4">
 
         <div class="inline-flex items-center justify-center px-3.5 py-1.5 rounded-md bg-[#0B1B2E]/65 backdrop-blur-md border border-[#E5B84B]/55 shadow-[0_4px_18px_rgba(8,20,36,0.45)] font-tech text-[13px] sm:text-[14px] font-semibold tracking-[0.12em] text-[#FCE29F] uppercase">
@@ -320,9 +377,9 @@
       <!-- Vị trí 1: Ảnh tràn lề mở mục (1 ảnh) -->
       <figure class="max-w-6xl mx-auto px-4 sm:px-6 my-12">
         <div class="gallery-trigger rounded-xl overflow-hidden shadow-lg" data-caption="Tại A80, Viettel lần đầu tiên đưa 2 chủng loại máy bay không người lái (UAV) vào đội hình diễu binh, diễu hành. (Ảnh: HOÀNG TRIỀU)">
-          <img src="./public/assets/aistudio/Tại-A80,-Viettel-lần-đầu-tiên-đưa-2-chủng-loại-máy-bay-không-người-lái-(UAV)-tự-nghiên-cứu,-thiết-kế-và.jpg" alt="UAV của Viettel trên nền trời tại lễ A80" loading="lazy" decoding="async" class="w-full max-h-[75vh] object-cover">
+          <img src="./public/assets/aistudio/Tại-A80,-Viettel-lần-đầu-tiên-đưa-2-chủng-loại-máy-bay-không-người-lái-(UAV)-tự-nghiên-cứu,-thiết-kế-và.jpg" alt="UAV của Viettel trên nền trời tại lễ A80" loading="lazy" decoding="async" class="w-full aspect-[3/2] max-h-[min(75vh,760px)] object-cover">
         </div>
-        <figcaption class="mt-3 text-sm opacity-80 italic text-center">
+        <figcaption class="mt-3 text-sm italic text-center text-[#3D4B43]" style="color: #3D4B43;">
           Tại A80, Viettel lần đầu tiên đưa 2 chủng loại máy bay không người lái (UAV) vào đội hình diễu binh, diễu hành. (Ảnh: HOÀNG TRIỀU)
         </figcaption>
       </figure>
@@ -341,7 +398,7 @@
             <div class="gallery-trigger flex-1 rounded-xl overflow-hidden shadow-md" data-caption="UAV VU-C2 (UAV chiến đấu cấp chiến thuật) tại lễ A80. (Ảnh: HOÀNG TRIỀU)">
               <img src="./public/assets/aistudio/UAV VU-C2 (UAV chiến đấu cấp chiến thuật) tại lễ A80. Ảnh HOÀNG TRIỀU_1.jpg" alt="UAV VU-C2 tại lễ A80" loading="lazy" decoding="async" class="w-full h-full min-h-[260px] aspect-[3/2] lg:aspect-auto object-cover">
             </div>
-            <figcaption class="mt-2 text-xs sm:text-sm opacity-80 italic">
+            <figcaption class="mt-2 text-xs sm:text-sm italic text-[#3D4B43]" style="color: #3D4B43;">
               UAV VU-C2 (UAV chiến đấu cấp chiến thuật) tại lễ A80. (Ảnh: HOÀNG TRIỀU)
             </figcaption>
           </figure>
@@ -350,7 +407,7 @@
               <div class="gallery-trigger rounded-xl overflow-hidden shadow-md" data-caption="Xe chở đội hình UAV của Viettel tại lễ A80. (Ảnh: HOÀNG TRIỀU)">
                 <img src="./public/assets/aistudio/Tại A80, Viettel lần đầu tiên đưa 2 chủng loại máy bay không người lái (UAV) tự nghiên cứu, thiết kế và (9).jpg" alt="Xe chở đội hình UAV Viettel tại lễ A80" loading="lazy" decoding="async" class="w-full aspect-[16/10] object-cover">
               </div>
-              <figcaption class="mt-2 text-xs sm:text-sm opacity-80 italic">
+              <figcaption class="mt-2 text-xs sm:text-sm italic text-[#3D4B43]" style="color: #3D4B43;">
                 Xe chở đội hình UAV của Viettel tại lễ A80. (Ảnh: HOÀNG TRIỀU)
               </figcaption>
             </figure>
@@ -358,7 +415,7 @@
               <div class="gallery-trigger rounded-xl overflow-hidden shadow-md" data-caption="Hai chủng loại UAV của Viettel trên xe chở khí tài tại lễ A80. (Ảnh: HOÀNG TRIỀU)">
                 <img src="./public/assets/aistudio/Tại A80, Viettel lần đầu tiên đưa 2 chủng loại máy bay không người lái (UAV) tự nghiên cứu, thiết kế và (8).jpg" alt="Đội hình UAV của Viettel trên xe khí tài tại lễ A80" loading="lazy" decoding="async" class="w-full aspect-[16/10] object-cover">
               </div>
-              <figcaption class="mt-2 text-xs sm:text-sm opacity-80 italic">
+              <figcaption class="mt-2 text-xs sm:text-sm italic text-[#3D4B43]" style="color: #3D4B43;">
                 Đội hình UAV của Viettel trên xe khí tài tại lễ A80. (Ảnh: HOÀNG TRIỀU)
               </figcaption>
             </figure>
@@ -434,15 +491,15 @@
 
             <!-- Tầng dưới: Quy trình tác chiến 4 bước chia đều 4 cột -->
             <div class="pt-5 border-t border-[#16324F]/15 grid grid-cols-2 lg:grid-cols-4 gap-3">
-              <div class="bg-white/80 border border-[#16324F]/15 rounded-lg p-3.5 flex items-center gap-3">
+              <div class="bg-white/90 border border-[#16324F]/15 rounded-lg p-3.5 flex items-center gap-3" style="background-color: rgba(255, 255, 255, 0.9);">
                 <span class="font-tech text-sm font-bold text-[#0F5E78]">01</span>
                 <span class="font-tech text-sm font-bold text-[#16324F] uppercase">Phát hiện</span>
               </div>
-              <div class="bg-white/80 border border-[#16324F]/15 rounded-lg p-3.5 flex items-center gap-3">
+              <div class="bg-white/90 border border-[#16324F]/15 rounded-lg p-3.5 flex items-center gap-3" style="background-color: rgba(255, 255, 255, 0.9);">
                 <span class="font-tech text-sm font-bold text-[#0F5E78]">02</span>
                 <span class="font-tech text-sm font-bold text-[#16324F] uppercase">Nhận dạng</span>
               </div>
-              <div class="bg-white/80 border border-[#16324F]/15 rounded-lg p-3.5 flex items-center gap-3">
+              <div class="bg-white/90 border border-[#16324F]/15 rounded-lg p-3.5 flex items-center gap-3" style="background-color: rgba(255, 255, 255, 0.9);">
                 <span class="font-tech text-sm font-bold text-[#0F5E78]">03</span>
                 <span class="font-tech text-sm font-bold text-[#16324F] uppercase">Định vị</span>
               </div>
@@ -706,7 +763,7 @@
               </div>
             </figure>
           </div>
-          <p class="mt-3 text-xs sm:text-sm text-[#F4F5EE]/80 italic text-center">
+          <p class="mt-3 text-xs sm:text-sm text-[#D8E2E8] italic text-center" style="color: #D8E2E8;">
             Các góc cận cảnh và quá trình hoàn thiện xuồng cảm tử không người lái USV XKNL-01. (Ảnh: HOÀNG TRIỀU)
           </p>
         </div>
@@ -738,7 +795,7 @@
             </div>
           </figure>
         </div>
-        <p class="mt-3 text-xs sm:text-sm opacity-80 italic text-center">
+        <p class="mt-3 text-xs sm:text-sm italic text-center text-[#36433B]" style="color: #36433B;">
           Cán bộ và các nghiên cứu viên trẻ của Viện Thiết kế tàu quân sự trao đổi ý tưởng, phác thảo thiết kế trên giấy. (Ảnh: HOÀNG TRIỀU)
         </p>
       </div>
@@ -761,16 +818,16 @@
             <div class="font-tech text-3xl font-bold text-[#4CC3E0] tabular-nums">
               <span class="counter-up" data-target="70">70</span> cán bộ
             </div>
-            <div class="font-tech text-xs uppercase tracking-wider opacity-80 mt-1">Đội ngũ chuyên môn tại Viện</div>
+            <div class="font-tech text-xs uppercase tracking-wider text-[#D8E2E8] mt-1" style="color: #D8E2E8;">Đội ngũ chuyên môn tại Viện</div>
           </div>
           <div class="bg-[#16324F] text-[#F4F5EE] rounded-xl p-5 border border-[#1E88A8]/40 text-center">
             <div class="font-tech text-3xl font-bold text-[#D49B35] tabular-nums">2/3</div>
-            <div class="font-tech text-xs uppercase tracking-wider opacity-80 mt-1">Được đào tạo ở nước ngoài</div>
+            <div class="font-tech text-xs uppercase tracking-wider text-[#D8E2E8] mt-1" style="color: #D8E2E8;">Được đào tạo ở nước ngoài</div>
           </div>
           <div class="bg-[#16324F] text-[#F4F5EE] rounded-xl p-5 border border-[#1E88A8]/40 text-center">
             <div class="font-tech text-3xl font-bold text-[#4CC3E0] tabular-nums">
               <span class="counter-up" data-target="22">22</span> người</div>
-            <div class="font-tech text-xs uppercase tracking-wider opacity-80 mt-1">Học vị tiến sĩ kỹ thuật</div>
+            <div class="font-tech text-xs uppercase tracking-wider text-[#D8E2E8] mt-1" style="color: #D8E2E8;">Học vị tiến sĩ kỹ thuật</div>
           </div>
         </div>
 
@@ -796,7 +853,7 @@
             </div>
           </figure>
         </div>
-        <p class="mt-3 text-xs sm:text-sm opacity-80 italic text-center">
+        <p class="mt-3 text-xs sm:text-sm italic text-center text-[#36433B]" style="color: #36433B;">
           Các nghiên cứu viên trẻ của Viện Thiết kế tàu quân sự xây dựng phương án thiết kế, chế tạo sản phẩm mới. (Ảnh: HOÀNG TRIỀU)
         </p>
       </div>
@@ -837,9 +894,9 @@
       <!-- Vị trí 11: Ảnh tràn lề mở mục (1 ảnh) -->
       <figure class="max-w-6xl mx-auto px-4 sm:px-6 my-12">
         <div class="gallery-trigger rounded-xl overflow-hidden shadow-2xl border border-[#4CC3E0]/25" data-caption="Phương tiện ngầm không người lái (UUV) do Viện Thiết kế tàu quân sự nghiên cứu, chế tạo. (Ảnh: HOÀNG TRIỀU)">
-          <img src="./public/assets/aistudio/UUV. ẢNH HOÀNG TRIỀU_15.jpg" alt="Phương tiện ngầm không người lái UUV" loading="lazy" decoding="async" class="w-full max-h-[75vh] object-cover">
+          <img src="./public/assets/aistudio/UUV. ẢNH HOÀNG TRIỀU_15.jpg" alt="Phương tiện ngầm không người lái UUV" loading="lazy" decoding="async" class="w-full aspect-[3/2] max-h-[min(75vh,760px)] object-cover">
         </div>
-        <figcaption class="mt-3 text-sm opacity-80 italic text-center">
+        <figcaption class="mt-3 text-sm italic text-center text-[#D8E2E8]" style="color: #D8E2E8;">
           Phương tiện ngầm không người lái (UUV) do Viện Thiết kế tàu quân sự nghiên cứu, chế tạo. (Ảnh: HOÀNG TRIỀU)
         </figcaption>
       </figure>
@@ -865,7 +922,7 @@
             </div>
           </figure>
         </div>
-        <p class="mt-3 text-xs sm:text-sm opacity-80 italic text-center">
+        <p class="mt-3 text-xs sm:text-sm italic text-center text-[#D8E2E8]" style="color: #D8E2E8;">
           Chế thử và kiểm tra kỹ thuật phương tiện ngầm không người lái UUV tại xưởng. (Ảnh: HOÀNG TRIỀU)
         </p>
       </div>
@@ -933,7 +990,7 @@
               </div>
             </figure>
           </div>
-          <p class="mt-3 text-xs sm:text-sm text-[#F4F5EE]/80 italic text-center">
+          <p class="mt-3 text-xs sm:text-sm text-[#D8E2E8] italic text-center" style="color: #D8E2E8;">
             Cận cảnh các chi tiết kỹ thuật và kết cấu thân vỏ chịu áp lực của UUV. (Ảnh: HOÀNG TRIỀU)
           </p>
         </div>
@@ -960,7 +1017,7 @@
             </div>
           </figure>
         </div>
-        <p class="mt-3 text-xs sm:text-sm opacity-80 italic text-center">
+        <p class="mt-3 text-xs sm:text-sm italic text-center text-[#D8E2E8]" style="color: #D8E2E8;">
           Các sản phẩm UUV do đội ngũ kỹ sư Viện Thiết kế tàu quân sự tự chủ nghiên cứu, thiết kế và chế tạo. (Ảnh: HOÀNG TRIỀU)
         </p>
       </div>
@@ -971,7 +1028,7 @@
   <!-- ========================================================= -->
   <!-- LIGHTBOX MODAL                                            -->
   <!-- ========================================================= -->
-  <div id="lightbox" class="fixed inset-0 z-[100] hidden bg-[#16324F]/95 backdrop-blur-md flex-col items-center justify-center p-4 sm:p-6" role="dialog" aria-modal="true" aria-label="Xem ảnh phóng to">
+  <div id="lightbox" class="fixed inset-0 z-[100] hidden bg-[#16324F]/95 backdrop-blur-md flex-col items-center justify-center p-4 sm:p-6" style="background-color: rgba(22, 50, 79, 0.96); color: #F4F5EE;" role="dialog" aria-modal="true" aria-label="Xem ảnh phóng to">
     <!-- Top Bar -->
     <div class="w-full max-w-6xl flex items-center justify-between text-[#F4F5EE] mb-3 font-tech text-sm">
       <span id="lightbox-counter" class="px-3 py-1 rounded bg-[#1D3E5E] border border-[#4CC3E0]/30 text-[#4CC3E0]">1 / 35</span>
@@ -986,7 +1043,7 @@
         <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="w-6 h-6" aria-hidden="true"><path d="m15 18-6-6 6-6"></path></svg>
       </button>
 
-      <img id="lightbox-img" src="" alt="" class="max-h-[78vh] max-w-full object-contain rounded-lg shadow-2xl select-none">
+      <img id="lightbox-img" src="" alt="" class="max-h-[min(78vh,820px)] max-w-full object-contain rounded-lg shadow-2xl select-none">
 
       <button id="lightbox-next" type="button" class="absolute right-1 sm:right-3 z-10 p-2.5 sm:p-3 rounded-full bg-[#1D3E5E]/90 hover:bg-[#1E88A8] border border-[#4CC3E0]/30 text-[#F4F5EE] transition-colors" aria-label="Ảnh tiếp theo">
         <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="w-6 h-6" aria-hidden="true"><path d="m9 18 6-6-6-6"></path></svg>
@@ -994,7 +1051,7 @@
     </div>
 
     <!-- Caption -->
-    <p id="lightbox-caption" class="mt-3 max-w-4xl text-center text-sm sm:text-base text-[#F4F5EE]/90 italic"></p>
+    <p id="lightbox-caption" class="mt-3 max-w-4xl text-center text-sm sm:text-base text-[#E8ECE4] italic" style="color: #E8ECE4;"></p>
   </div>
 
   <!-- ========================================================= -->
@@ -1002,7 +1059,27 @@
   <!-- ========================================================= -->
   <script>
     document.addEventListener('DOMContentLoaded', () => {
-      const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+      // 0. Iframe-Resizer & Hero Viewport Safety
+      function syncIframeLayout() {
+        try {
+          if (window.self !== window.top && window.innerHeight > 1300) {
+            document.documentElement.style.setProperty('--hero-min-h', '760px');
+          } else {
+            document.documentElement.style.removeProperty('--hero-min-h');
+          }
+          if (window.parentIFrame && typeof window.parentIFrame.size === 'function') {
+            window.parentIFrame.size();
+          }
+        } catch (e) {}
+      }
+      syncIframeLayout();
+
+      // Ensure hero background video plays reliably on Safari/WebView
+      const heroVideo = document.querySelector('#hero-section video');
+      if (heroVideo) {
+        heroVideo.muted = true;
+        heroVideo.play().catch(() => {});
+      }
 
       // 1. 3-Layer Scroll Morph
       const morphStage = document.getElementById('morph-stage');
@@ -1017,8 +1094,33 @@
         }
       }
 
-      // 3. GSAP + ScrollTrigger Animations
-      if (!prefersReducedMotion && window.gsap && window.ScrollTrigger) {
+      // Counter helper (works both with GSAP and fallback observer/scroll)
+      function animateCounter(el) {
+        if (el.dataset.counted === '1') return;
+        const targetVal = parseInt(el.dataset.target, 10);
+        if (isNaN(targetVal)) return;
+        el.dataset.counted = '1';
+        const duration = 1200;
+        const start = performance.now();
+        function step(now) {
+          const progress = Math.min((now - start) / duration, 1);
+          const eased = 1 - Math.pow(1 - progress, 3);
+          const num = Math.round(targetVal * eased);
+          el.textContent = num >= 1000 ? num.toString().replace(/\B(?=(\d{3})+(?!\d))/g, '.') : num.toString();
+          if (progress < 1) {
+            requestAnimationFrame(step);
+          } else {
+            el.textContent = targetVal >= 1000 ? targetVal.toString().replace(/\B(?=(\d{3})+(?!\d))/g, '.') : targetVal.toString();
+          }
+        }
+        requestAnimationFrame(step);
+      }
+
+      // 2. GSAP + ScrollTrigger Animations (always active, no reduced-motion block)
+      let gsapInitialized = false;
+      function initGSAPAnimations() {
+        if (gsapInitialized || !window.gsap || !window.ScrollTrigger) return;
+        gsapInitialized = true;
         gsap.registerPlugin(ScrollTrigger);
 
         // 3-Layer Scroll Morph Triggers
@@ -1068,7 +1170,7 @@
           });
         });
 
-        // Sonar Pulse Cards Sequential Reveal (never hides cards at opacity 0)
+        // Sonar Pulse Cards Sequential Reveal
         const sonarCards = document.querySelectorAll('.sonar-card');
         if (sonarCards.length) {
           gsap.from(sonarCards, {
@@ -1090,27 +1192,78 @@
 
         // Counter Up Animation
         document.querySelectorAll('.counter-up').forEach(el => {
-          const targetVal = parseInt(el.dataset.target, 10);
-          if (isNaN(targetVal)) return;
-          const obj = { val: 0 };
-          gsap.to(obj, {
-            val: targetVal,
-            duration: 1.5,
-            ease: 'power2.out',
-            scrollTrigger: {
-              trigger: el,
-              start: 'top 90%',
-              once: true
-            },
-            onUpdate: () => {
-              const num = Math.round(obj.val);
-              el.textContent = num >= 1000 ? num.toString().replace(/\B(?=(\d{3})+(?!\d))/g, '.') : num.toString();
-            }
+          ScrollTrigger.create({
+            trigger: el,
+            start: 'top 90%',
+            once: true,
+            onEnter: () => animateCounter(el)
           });
         });
 
-        window.addEventListener('load', () => {
-          ScrollTrigger.refresh();
+        ScrollTrigger.refresh();
+      }
+      initGSAPAnimations();
+
+      // 3. IntersectionObserver + Passive Scroll Fallback (fast scroll & iframe safety)
+      const counterEls = Array.from(document.querySelectorAll('.counter-up'));
+      const sonarCardsAll = Array.from(document.querySelectorAll('.sonar-card'));
+
+      if ('IntersectionObserver' in window) {
+        const io = new IntersectionObserver((entries) => {
+          entries.forEach(entry => {
+            if (!entry.isIntersecting) return;
+            if (entry.target.classList.contains('counter-up')) {
+              animateCounter(entry.target);
+            } else if (entry.target.classList.contains('sonar-card')) {
+              entry.target.classList.add('sonar-active');
+            }
+            io.unobserve(entry.target);
+          });
+        }, { threshold: 0.1 });
+
+        counterEls.forEach(el => io.observe(el));
+        sonarCardsAll.forEach(el => io.observe(el));
+      }
+
+      function checkViewportFallback() {
+        const vh = window.innerHeight || 800;
+        counterEls.forEach(el => {
+          if (el.dataset.counted === '1') return;
+          const rect = el.getBoundingClientRect();
+          if (rect.top <= vh * 1.05 && rect.bottom >= 0) {
+            animateCounter(el);
+          }
+        });
+        sonarCardsAll.forEach(el => {
+          if (el.classList.contains('sonar-active')) return;
+          const rect = el.getBoundingClientRect();
+          if (rect.top <= vh * 1.05 && rect.bottom >= 0) {
+            el.classList.add('sonar-active');
+          }
+        });
+        if (sec3 && sec2 && sec1) {
+          const mid = vh * 0.5;
+          if (sec3.getBoundingClientRect().top <= mid) setLayerState('deep');
+          else if (sec2.getBoundingClientRect().top <= mid) setLayerState('sea');
+          else setLayerState('sky');
+        }
+      }
+
+      window.addEventListener('scroll', checkViewportFallback, { passive: true });
+      window.addEventListener('resize', () => {
+        syncIframeLayout();
+        if (window.ScrollTrigger) window.ScrollTrigger.refresh();
+      }, { passive: true });
+      window.addEventListener('load', () => {
+        initGSAPAnimations();
+        syncIframeLayout();
+        checkViewportFallback();
+        if (window.ScrollTrigger) window.ScrollTrigger.refresh();
+      });
+      if (document.fonts && document.fonts.ready) {
+        document.fonts.ready.then(() => {
+          syncIframeLayout();
+          if (window.ScrollTrigger) window.ScrollTrigger.refresh();
         });
       }
 
@@ -1156,6 +1309,7 @@
         lightbox.classList.remove('hidden');
         lightbox.classList.add('flex');
         document.body.style.overflow = 'hidden';
+        syncIframeLayout();
       }
 
       function closeLightbox() {
@@ -1163,6 +1317,7 @@
         lightbox.classList.add('hidden');
         lightbox.classList.remove('flex');
         document.body.style.overflow = '';
+        syncIframeLayout();
       }
 
       triggers.forEach((el, idx) => {
